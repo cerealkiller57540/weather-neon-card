@@ -13,7 +13,7 @@
 
 <img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/snow.webp" alt="The card live during a snowfall at night: frost spreading on the glass, snowflakes drifting, an orange snow-and-ice warning, and the dark moon" width="620">
 
-<img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/scenes.jpg?v=3.3.1" alt="Weather Neon Card in eight conditions: frost on a sunny freezing day, cloudy, light rain, heavy rain, snow with frost, fog, thunderstorm at night with the moon, and a clear night with an aurora" width="900">
+<img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/scenes.jpg?v=3.13.0" alt="Weather Neon Card in eight conditions: frost on a sunny freezing day, cloudy, light rain, heavy rain, snow with frost, fog, thunderstorm at night with the moon, and a clear night with an aurora" width="900">
 
 </div>
 
