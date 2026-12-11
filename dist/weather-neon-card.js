@@ -1,9 +1,9 @@
 /**
- * weather-neon-card v3.12.0
+ * weather-neon-card v3.13.0
  * Carte météo néon Neo Tokyo pour Home Assistant.
  * Icônes SVG animées · accent couleur par météo · forecast en tuiles + barre min/max ·
  * FX canvas (pluie, vent, brouillard, givre, éclairs ramifiés) · nuit étoilée + lune à
- * phase réelle · vigilance Météo-France · Atmo France (air/pollens) · GLITCH le chat.
+ * phase réelle · vigilance Météo-France · Atmo France (air/pollens) · Heva ou Hulk, le chat.
  *
  * Installation :
  *   1. Copier dans /config/www/weather-neon-card-webgl.js
@@ -26,7 +26,7 @@
  *                                fixes, pas sur l'éphéméride) ; false = condition brute
  *   lux_entity                   capteur de luminosité, 1re intention ; vide = soleil seul
  *   show_aside        (true)     colonne droite (lever/coucher/rafales)
- *   glitch            (true)     GLITCH le chat (pop depuis le divider)
+ *   glitch            (true)     le chat, Heva ou Hulk (pop depuis le divider)
  *   particles         (true)     tous les effets atmosphériques (CSS + canvas)
  *   neon_fx           (true)     scanlines + température glitchée
  *   frost             (true)     givre fractal quand temp ≤ frost_below
@@ -40,7 +40,7 @@
  *   air_entity (+ air_entity_next) / pollen_entity (+ pollen_entity_next)
  */
 
-const VERSION = '3.12.0';
+const VERSION = '3.13.0';
 
 /* Polices embarquees (woff2 latin, licence OFL 1.1, texte dans NOTICE.md du depot) : aucune requete vers Google Fonts.
  * Orbitron (c) 2018 The Orbitron Project Authors, SIL OFL 1.1 */
@@ -536,7 +536,7 @@ function buildConfig(raw) {
     clock_seconds: raw.clock_seconds ?? false,
     clock_size:    _n(raw.clock_size, 18),
     show_name:     (raw.show_name ?? true) && raw.name !== '',  // false -> pas de libelle de lieu
-    glitch:        raw.glitch        ?? true,  // GLITCH le chat réactif à la météo
+    glitch:        raw.glitch        ?? true,  // le chat (Heva ou Hulk) réactif à la météo
     // Valeurs réglées à l'œil au banc (gen_glitch_bench.py, 2026-10-12) : ne pas les rechoisir au jugé.
     fx_glitch_plisse:      _n(raw.fx_glitch_plisse, 0.55),      // brouillard : 0 = yeux ouverts, 1 = fermés
     fx_glitch_vent_seuil:  _n(raw.fx_glitch_vent_seuil, 35),    // km/h, écharpe au-delà
@@ -552,6 +552,9 @@ function buildConfig(raw) {
     fx_glitch_clin_duree:  _n(raw.fx_glitch_clin_duree, 450),   // ms yeux fermés
     fx_glitch_sortie_min:  _n(raw.fx_glitch_sortie_min, 4),     // s, pluie/orage/neige
     fx_glitch_sortie_max:  _n(raw.fx_glitch_sortie_max, 8),
+    fx_glitch_taille:      _n(raw.fx_glitch_taille, WNC_CAT_H),   // px, hauteur du chat
+    fx_glitch_halo:        _n(raw.fx_glitch_halo, WNC_CAT_GLOW),  // px, halo du chat
+    mascot:                raw.mascot ?? WNC_MASCOT,              // random | heva | hulk
     particles:     raw.particles     ?? true,  // effets atmosphériques (CSS + canvas)
     frost:         raw.frost         ?? true,  // cristaux de givre quand temp ≤ frost_below
     frost_below:   _n(raw.frost_below, 3),     // seuil °C de déclenchement du givre
@@ -794,45 +797,85 @@ const ACCENT = {
 };
 
 // ═══════════════════════════════════════════════════════
-//  GLITCH le chat — mascotte réactive à la météo (pixel-art + RGB-split)
+//  Heva et Hulk — mascottes réactives à la météo (pixel-art + RGB-split)
 // ═══════════════════════════════════════════════════════
-const GLITCH_PATH = "M15.724 15.662h5.454v5.454h5.455v-5.454h5.457v-5.455h5.455v5.455h-.001v10.91h-.003l.004.001v5.455l-.006.002h5.46v5.455H26.636V32.03h5.455v-5.458h-5.455v5.456h-5.456v-5.455l.006-.001h-5.461v5.458h5.455v5.455H4.813V32.03h5.462l-.006-.002v-5.455l.005-.001h-.006v-10.91h.001v-5.455h5.455v5.455Z";
+// Têtes générées depuis le banc de réglage (ne pas éditer à la main) : head = visage, fix = pattes,
+// notch = doigts, around = découpe de la tête autour des pattes, lids = yeux et nez (découpés au
+// masque), lidR / lidL = paupières, ears = oreilles (repos / couchées), acc = accessoires météo
+// dessinés sur CETTE tête (lunettes sur les yeux, parapluie au-dessus des oreilles, écharpe au menton).
+const WNC_MASCOTS = {"heva":{"vbW":135,"vbH":152.5,"clipY":135,"head":"M30 40h75v5h-75ZM10 45h115v5h-115ZM10 50h115v5h-115ZM10 55h115v5h-115ZM10 60h115v5h-115ZM10 65h115v5h-115ZM10 70h115v5h-115ZM15 75h105v5h-105ZM15 80h105v5h-105ZM10 85h115v5h-115ZM10 90h25v5h-25ZM50 90h35v5h-35ZM100 90h25v5h-25ZM5 95h35v5h-35ZM55 95h25v5h-25ZM95 95h35v5h-35ZM5 100h125v5h-125ZM0 105h135v5h-135ZM5 110h125v5h-125ZM0 115h130v5h-130ZM0 120h60v5h-60ZM75 120h60v5h-60ZM5 125h60v5h-60ZM70 125h60v5h-60ZM5 130h60v5h-60ZM70 130h60v5h-60Z","fix":"M0 125h25v5h-25ZM110 125h25v5h-25ZM-5 130h35v5h-35ZM105 130h35v5h-35ZM-5 135h35v5h-35ZM105 135h35v5h-35ZM0 140h25v5h-25ZM110 140h25v5h-25Z","notch":"M5 135h5v5h-5ZM20 135h5v5h-5ZM115 135h5v5h-5ZM130 135h5v5h-5ZM5 140h5v5h-5ZM20 140h5v5h-5ZM115 140h5v5h-5ZM130 140h5v5h-5Z","around":"M-5 120h35v5h-35ZM105 120h35v5h-35ZM-10 125h45v5h-45ZM100 125h45v5h-45ZM-10 130h45v5h-45ZM100 130h45v5h-45ZM-10 135h45v5h-45ZM100 135h45v5h-45ZM-10 140h45v5h-45ZM100 140h45v5h-45ZM-5 145h35v5h-35ZM105 145h35v5h-35Z","lids":"M35 90h15v5h-15ZM85 90h15v5h-15ZM40 95h15v5h-15ZM80 95h15v5h-15ZM60 120h5v5h-5ZM65 120h5v5h-5ZM65 125h5v5h-5ZM65 130h5v5h-5ZM70 120h5v5h-5Z","lidR":"M85 90h15v5h-15ZM80 95h15v5h-15Z","lidL":"M35 90h15v5h-15ZM40 95h15v5h-15Z","ears":{"L":{"base":{"fill":"M-5 10h5v5h-5ZM0 15h5v5h-5ZM0 20h10v5h-10ZM0 25h20v5h-20ZM5 30h25v5h-25ZM5 35h40v5h-40ZM5 40h50v5h-50ZM10 45h55v5h-55Z","hole":"M15 30h5v5h-5ZM15 35h15v5h-15ZM15 40h30v5h-30Z"},"flat":{"fill":"M-10 35h15v5h-15ZM-5 40h40v5h-40ZM5 45h55v5h-55Z","hole":""},"swr":{"fill":"M10 10h5v5h-5ZM10 15h5v5h-5ZM10 20h10v5h-10ZM10 25h20v5h-20ZM10 30h30v5h-30ZM10 35h35v5h-35ZM10 40h45v5h-45ZM10 45h55v5h-55Z","hole":"M20 30h10v5h-10ZM20 35h20v5h-20ZM20 40h25v5h-25Z"}},"R":{"base":{"fill":"M135 10h5v5h-5ZM130 15h5v5h-5ZM125 20h10v5h-10ZM115 25h20v5h-20ZM105 30h25v5h-25ZM90 35h40v5h-40ZM80 40h50v5h-50ZM70 45h55v5h-55Z","hole":"M115 30h5v5h-5ZM105 35h15v5h-15ZM90 40h30v5h-30Z"},"flat":{"fill":"M130 35h15v5h-15ZM100 40h40v5h-40ZM75 45h55v5h-55Z","hole":""},"swr":{"fill":"M145 10h5v5h-5ZM145 15h5v5h-5ZM135 20h10v5h-10ZM120 25h20v5h-20ZM110 30h25v5h-25ZM95 35h40v5h-40ZM85 40h45v5h-45ZM70 45h55v5h-55Z","hole":"M120 30h5v5h-5ZM110 35h15v5h-15ZM95 40h25v5h-25Z"}}},"acc":{"sunny":"<rect x=\"30\" y=\"85\" width=\"30\" height=\"20\" rx=\"4\" style=\"fill:var(--wcat-ink)\"/><rect x=\"32.5\" y=\"87.5\" width=\"5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"32.5\" y=\"90\" width=\"2.5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"75\" y=\"85\" width=\"30\" height=\"20\" rx=\"4\" style=\"fill:var(--wcat-ink)\"/><rect x=\"77.5\" y=\"87.5\" width=\"5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"77.5\" y=\"90\" width=\"2.5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"90\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-ink)\"/>","rain":"<g class=\"wcat-umb\" style=\"transform-origin:67.5px 40px\"><path d=\"M2 -4 h131 v5 h-131 z\" style=\"fill:var(--wcat-acc)\"/><path d=\"M12 -2 q55.5 -70 111 0\" fill=\"none\" stroke-width=\"5\" style=\"stroke:var(--wcat-acc)\"/><path d=\"M67.5 -35 V40\" stroke-width=\"5\" style=\"stroke:var(--wcat-acc)\"/></g>","storm":"<g class=\"wcat-bolt\"><polygon points=\"144.4,-5.4 128.8,23.2 140.5,23.2 126.2,46.6 152.2,16.7 140.5,16.7 149.6,-5.4\" style=\"fill:var(--wcat-acc)\"/></g>","scarf":"<rect x=\"25\" y=\"125\" width=\"85\" height=\"10\" style=\"fill:var(--wcat-acc)\"/><g class=\"wcat-scarf\"><rect x=\"110\" y=\"126\" width=\"12\" height=\"7\" style=\"fill:var(--wcat-acc)\"/><rect x=\"122\" y=\"127\" width=\"11\" height=\"6\" style=\"fill:var(--wcat-acc)\"/><rect x=\"133\" y=\"126\" width=\"10\" height=\"5\" style=\"fill:var(--wcat-acc)\"/></g>","gust":"<path class=\"wcat-gust\" d=\"M-20 70 h55 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/><path class=\"wcat-gust\" d=\"M-20 100 h70 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/><path class=\"wcat-gust\" d=\"M-20 122 h45 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/>","sweat":"<g class=\"wcat-sweat\" style=\"animation-delay:0s\"><rect x=\"107.5\" y=\"50\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-water)\"/><rect x=\"105\" y=\"55\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-water)\"/></g><g class=\"wcat-sweat\" style=\"animation-delay:-1.1s\"><rect x=\"22.5\" y=\"55\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-water)\"/><rect x=\"20\" y=\"60\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-water)\"/></g>","cloud":"<g class=\"wcat-cloud\"><rect x=\"90\" y=\"-12\" width=\"20\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"-7\" width=\"40\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"75\" y=\"-2\" width=\"55\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g>","fog":"<g class=\"wcat-fogband\"><rect x=\"-20\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"0\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"20\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"40\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"100\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"120\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"140\" y=\"45\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g><g class=\"wcat-fogband\"><rect x=\"-20\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"0\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"20\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"40\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"100\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"120\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"140\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g>","snow":"<path class=\"wcat-flake\" d=\"M-23 -5h15v5h-15ZM-18 -10h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:0s\"/><path class=\"wcat-flake\" d=\"M142 5h15v5h-15ZM147 0h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-0.6s\"/><path class=\"wcat-flake\" d=\"M-15 22h15v5h-15ZM-10 17h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-1.2s\"/><path class=\"wcat-flake\" d=\"M150 28h15v5h-15ZM155 23h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-1.8s\"/>","hail":"<rect class=\"wcat-grain\" x=\"42.5\" y=\"30\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:0s\"/><rect class=\"wcat-grain\" x=\"77.5\" y=\"30\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:-0.55s\"/><rect class=\"wcat-grain\" x=\"62.5\" y=\"30\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:-1.1s\"/>","alert":"<g class=\"wcat-alert\"><rect x=\"138\" y=\"2\" width=\"5\" height=\"14\" style=\"fill:var(--wcat-alert)\"/><rect x=\"138\" y=\"20\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-alert)\"/></g>","slit":"M40 96.5h15v2.5h-15ZM80 96.5h15v2.5h-15Z","zx":139,"zy":40}},"hulk":{"vbW":135,"vbH":152.5,"clipY":135,"head":"M35 45h65v5h-65ZM15 50h105v5h-105ZM15 55h105v5h-105ZM15 60h105v5h-105ZM15 65h105v5h-105ZM15 70h105v5h-105ZM15 75h105v5h-105ZM15 80h105v5h-105ZM10 85h115v5h-115ZM5 90h35v5h-35ZM55 90h25v5h-25ZM95 90h35v5h-35ZM5 95h35v5h-35ZM55 95h25v5h-25ZM95 95h35v5h-35ZM5 100h125v5h-125ZM0 105h135v5h-135ZM0 110h135v5h-135ZM0 115h135v5h-135ZM0 120h60v5h-60ZM75 120h60v5h-60ZM0 125h65v5h-65ZM70 125h65v5h-65ZM5 130h125v5h-125Z","fix":"M0 125h25v5h-25ZM110 125h25v5h-25ZM-5 130h35v5h-35ZM105 130h35v5h-35ZM-5 135h35v5h-35ZM105 135h35v5h-35ZM0 140h25v5h-25ZM110 140h25v5h-25Z","notch":"M5 135h5v5h-5ZM20 135h5v5h-5ZM115 135h5v5h-5ZM130 135h5v5h-5ZM5 140h5v5h-5ZM20 140h5v5h-5ZM115 140h5v5h-5ZM130 140h5v5h-5Z","around":"M-5 120h35v5h-35ZM105 120h35v5h-35ZM-10 125h45v5h-45ZM100 125h45v5h-45ZM-10 130h45v5h-45ZM100 130h45v5h-45ZM-10 135h45v5h-45ZM100 135h45v5h-45ZM-10 140h45v5h-45ZM100 140h45v5h-45ZM-5 145h35v5h-35ZM105 145h35v5h-35Z","lids":"M40 90h15v5h-15ZM80 90h15v5h-15ZM40 95h15v5h-15ZM80 95h15v5h-15ZM60 120h5v5h-5ZM65 120h5v5h-5ZM65 125h5v5h-5ZM70 120h5v5h-5Z","lidR":"M80 90h15v5h-15ZM80 95h15v5h-15Z","lidL":"M40 90h15v5h-15ZM40 95h15v5h-15Z","ears":{"L":{"base":{"fill":"M0 15h5v5h-5ZM5 20h5v5h-5ZM5 25h10v5h-10ZM5 30h20v5h-20ZM10 35h25v5h-25ZM10 40h40v5h-40ZM10 45h50v5h-50ZM15 50h55v5h-55Z","hole":"M20 35h5v5h-5ZM20 40h15v5h-15ZM20 45h30v5h-30Z"},"flat":{"fill":"M-5 40h15v5h-15ZM0 45h40v5h-40ZM10 50h55v5h-55Z","hole":""},"swr":{"fill":"M15 15h5v5h-5ZM15 20h5v5h-5ZM15 25h10v5h-10ZM15 30h20v5h-20ZM15 35h30v5h-30ZM15 40h35v5h-35ZM15 45h45v5h-45ZM15 50h55v5h-55Z","hole":"M25 35h10v5h-10ZM25 40h20v5h-20ZM25 45h25v5h-25Z"}},"R":{"base":{"fill":"M130 15h5v5h-5ZM125 20h5v5h-5ZM120 25h10v5h-10ZM110 30h20v5h-20ZM100 35h25v5h-25ZM85 40h40v5h-40ZM75 45h50v5h-50ZM65 50h55v5h-55Z","hole":"M110 35h5v5h-5ZM100 40h15v5h-15ZM85 45h30v5h-30Z"},"flat":{"fill":"M125 40h15v5h-15ZM95 45h40v5h-40ZM70 50h55v5h-55Z","hole":""},"swr":{"fill":"M140 15h5v5h-5ZM140 20h5v5h-5ZM130 25h10v5h-10ZM115 30h20v5h-20ZM105 35h25v5h-25ZM90 40h40v5h-40ZM80 45h45v5h-45ZM65 50h55v5h-55Z","hole":"M115 35h5v5h-5ZM105 40h15v5h-15ZM90 45h25v5h-25Z"}}},"acc":{"sunny":"<rect x=\"35\" y=\"85\" width=\"25\" height=\"20\" rx=\"4\" style=\"fill:var(--wcat-ink)\"/><rect x=\"37.5\" y=\"87.5\" width=\"5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"37.5\" y=\"90\" width=\"2.5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"75\" y=\"85\" width=\"25\" height=\"20\" rx=\"4\" style=\"fill:var(--wcat-ink)\"/><rect x=\"77.5\" y=\"87.5\" width=\"5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"77.5\" y=\"90\" width=\"2.5\" height=\"2.5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"90\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-ink)\"/>","rain":"<g class=\"wcat-umb\" style=\"transform-origin:67.5px 45px\"><path d=\"M2 1 h131 v5 h-131 z\" style=\"fill:var(--wcat-acc)\"/><path d=\"M12 3 q55.5 -70 111 0\" fill=\"none\" stroke-width=\"5\" style=\"stroke:var(--wcat-acc)\"/><path d=\"M67.5 -30 V45\" stroke-width=\"5\" style=\"stroke:var(--wcat-acc)\"/></g>","storm":"<g class=\"wcat-bolt\"><polygon points=\"144.4,-5.4 128.8,23.2 140.5,23.2 126.2,46.6 152.2,16.7 140.5,16.7 149.6,-5.4\" style=\"fill:var(--wcat-acc)\"/></g>","scarf":"<rect x=\"25\" y=\"125\" width=\"85\" height=\"10\" style=\"fill:var(--wcat-acc)\"/><g class=\"wcat-scarf\"><rect x=\"110\" y=\"126\" width=\"12\" height=\"7\" style=\"fill:var(--wcat-acc)\"/><rect x=\"122\" y=\"127\" width=\"11\" height=\"6\" style=\"fill:var(--wcat-acc)\"/><rect x=\"133\" y=\"126\" width=\"10\" height=\"5\" style=\"fill:var(--wcat-acc)\"/></g>","gust":"<path class=\"wcat-gust\" d=\"M-20 70 h55 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/><path class=\"wcat-gust\" d=\"M-20 100 h70 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/><path class=\"wcat-gust\" d=\"M-20 122 h45 q10 0 10 -8\" fill=\"none\" stroke-width=\"4\" stroke-linecap=\"round\" style=\"stroke:var(--wcat-air)\"/>","sweat":"<g class=\"wcat-sweat\" style=\"animation-delay:0s\"><rect x=\"102.5\" y=\"55\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-water)\"/><rect x=\"100\" y=\"60\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-water)\"/></g><g class=\"wcat-sweat\" style=\"animation-delay:-1.1s\"><rect x=\"27.5\" y=\"60\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-water)\"/><rect x=\"25\" y=\"65\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-water)\"/></g>","cloud":"<g class=\"wcat-cloud\"><rect x=\"90\" y=\"-7\" width=\"20\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"-2\" width=\"40\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"75\" y=\"3\" width=\"55\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g>","fog":"<g class=\"wcat-fogband\"><rect x=\"-20\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"0\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"20\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"40\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"100\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"120\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"140\" y=\"50\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g><g class=\"wcat-fogband\"><rect x=\"-20\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"0\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"20\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"40\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"60\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"80\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"100\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"120\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/><rect x=\"140\" y=\"123\" width=\"15\" height=\"5\" style=\"fill:var(--wcat-air)\"/></g>","snow":"<path class=\"wcat-flake\" d=\"M-23 0h15v5h-15ZM-18 -5h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:0s\"/><path class=\"wcat-flake\" d=\"M142 10h15v5h-15ZM147 5h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-0.6s\"/><path class=\"wcat-flake\" d=\"M-15 27h15v5h-15ZM-10 22h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-1.2s\"/><path class=\"wcat-flake\" d=\"M150 33h15v5h-15ZM155 28h5v15h-5Z\" style=\"fill:var(--wcat-air);animation-delay:-1.8s\"/>","hail":"<rect class=\"wcat-grain\" x=\"42.5\" y=\"35\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:0s\"/><rect class=\"wcat-grain\" x=\"77.5\" y=\"35\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:-0.55s\"/><rect class=\"wcat-grain\" x=\"62.5\" y=\"35\" width=\"10\" height=\"10\" style=\"fill:var(--wcat-air);animation-delay:-1.1s\"/>","alert":"<g class=\"wcat-alert\"><rect x=\"138\" y=\"7\" width=\"5\" height=\"14\" style=\"fill:var(--wcat-alert)\"/><rect x=\"138\" y=\"25\" width=\"5\" height=\"5\" style=\"fill:var(--wcat-alert)\"/></g>","slit":"M40 96.5h15v2.5h-15ZM80 96.5h15v2.5h-15Z","zx":139,"zy":45}}};
+const WNC_CAT_H = 52, WNC_CAT_GLOW = 7;   // px : hauteur du chat, halo (réglés au banc)
+const WNC_MASCOT = "random";                   // "random" | "heva" | "hulk"
+const wncPickCat = (want) => WNC_MASCOTS[want] ? want : (Math.random() < 0.5 ? 'heva' : 'hulk');
 
-// accessoire météo dessiné par-dessus le chat (viewBox 0 0 51 46)
-function glitchAccessory(cond) {
-  if (['sunny'].includes(cond))
-    return `<rect x="13" y="22" width="9" height="4.5" rx="1.5" fill="#0b0b0b"/><rect x="29" y="22" width="9" height="4.5" rx="1.5" fill="#0b0b0b"/><rect x="22" y="23.4" width="7" height="1.6" fill="#0b0b0b"/>`; // lunettes
-  if (['rainy', 'rainy-night', 'pouring', 'snowy-rainy'].includes(cond))
-    return `<path d="M9 8 h33 v2 h-33 z" fill="#ffe14d"/><path d="M25.5 8 v-5" stroke="#ffe14d" stroke-width="2"/><path d="M13 8 q12.5 -11 24 0" fill="none" stroke="#ffe14d" stroke-width="2"/>`; // parapluie
-  if (STORM_CONDS.has(cond))
-    return `<polygon points="44,1 38,12 42.5,12 37,21 47,9.5 42.5,9.5 46,1" fill="#ffe14d"/>`; // éclair
-  return '';
+// accessoire météo dessiné par-dessus le chat (repère de la tête)
+const CAT_SNOW = new Set(['snowy', 'snowy-rainy', 'hail']);
+const CAT_WIND = new Set(['windy', 'windy-variant']);
+function catAccessory(cond, p, o = {}) {
+  let a = '';
+  if (['sunny'].includes(cond) && !o.nuit) a += p.acc.sunny;                                // lunettes
+  if (['rainy', 'rainy-night', 'pouring', 'snowy-rainy'].includes(cond)) a += p.acc.rain;   // parapluie
+  if (STORM_CONDS.has(cond)) a += p.acc.storm;                                              // éclair
+  if (CAT_WIND.has(cond)) a += p.acc.gust;                                                  // rafales
+  if (o.vent || CAT_SNOW.has(cond) || o.gel) a += p.acc.scarf;                              // écharpe
+  if (cond === 'snowy' || cond === 'snowy-rainy') a += p.acc.snow;                          // flocons
+  if (cond === 'hail') a += p.acc.hail;                                                     // grêlons
+  if (cond === 'fog') a += p.acc.fog;                                                       // brume
+  if (cond === 'partlycloudy' || cond === 'cloudy') a += p.acc.cloud;                       // nuage
+  if (o.chaud) a += p.acc.sweat;                                                            // sueur (canicule)
+  if (cond === 'exceptional') a += p.acc.alert;                                             // alerte
+  return a;
 }
-// classe d'animation selon météo : grelotte si froid/neige/gel, affolé si orage,
-// plisse au brouillard, dort la nuit claire.
+// classe d'animation selon météo : affolé à l'orage (l'orage le réveille), dort la nuit
+// (quelle que soit la météo), grelotte si froid/neige/gel, plisse au brouillard.
 function glitchMood(cond, o = {}) {
-  if (cond === 'clear-night') return 'wcat-sleep' + (o.nuitDehors ? ' wcat-out' : '');
-  if (['snowy', 'hail', 'snowy-rainy'].includes(cond) || o.gel) return 'wcat-shiver';
   if (STORM_CONDS.has(cond)) return 'wcat-crazy';
+  if (o.nuit || NIGHT_CONDS.has(cond)) return 'wcat-sleep' + (o.nuitDehors ? ' wcat-out' : '');
+  if (CAT_SNOW.has(cond) || o.gel) return 'wcat-shiver';
   if (cond === 'fog') return 'wcat-fog';
+  if (cond === 'cloudy') return 'wcat-cloudy';
   return '';
 }
-const GLITCH_ACTIVE = new Set(['rainy', 'rainy-night', 'pouring', 'snowy', 'snowy-rainy', 'hail', 'lightning', 'lightning-rainy']);
-// génère le bloc GLITCH (3 calques rouge/cyan/principal en screen → aberration RGB).
+const CAT_ACTIVE = new Set(['rainy', 'rainy-night', 'pouring', 'snowy', 'snowy-rainy', 'hail', 'lightning', 'lightning-rainy', 'windy', 'windy-variant']);
+// génère le bloc du chat (3 calques rouge/cyan/principal en screen → aberration RGB).
 // mainColor = couleur du calque principal : vert plasma au repos, ou couleur de
-// vigilance (jaune/orange/rouge) quand une alerte est active → GLITCH "s'alarme".
+// vigilance (jaune/orange/rouge) quand une alerte est active → le chat "s'alarme".
+// Le halo est un filtre DANS chaque morceau, puis des masques découpent yeux, nez, creux
+// d'oreilles, doigts et tour des pattes à travers la forme ET son halo (un drop-shadow CSS
+// posé sur le chat entier les reboucherait). Oreilles couchées sous la pluie et à l'orage.
+let _wncUid = 0;
+const WNC_Z = 'M0 -6h6v1.5h-6ZM3 -4.5h1.5v1.5h-1.5ZM1.5 -3h1.5v1.5h-1.5ZM0 -1.5h6v1.5h-6Z';
 function glitchHtml(cond, mainColor = '#4AF2A1', o = {}) {
-  let acc = glitchAccessory(cond);
-  if (o.vent) acc += `<rect x="10.3" y="32.03" width="27.3" height="2.7" fill="#ffe14d"/><g class="wcat-scarf"><rect x="37.5" y="32.4" width="4.4" height="2.4" fill="#ffe14d"/><rect x="41.9" y="33" width="4" height="2.2" fill="#ffe14d"/><rect x="45.9" y="32.6" width="3.6" height="2" fill="#ffe14d"/></g>`; // écharpe
-  if (cond === 'clear-night') acc += `<g class="wcat-z"><text x="38" y="12" fill="${mainColor}">z</text><text x="38" y="12" fill="${mainColor}">z</text><text x="38" y="12" fill="${mainColor}">z</text></g>`;
+  const m = o.mascot || 'heva', p = WNC_MASCOTS[m];
+  const H = o.taille || WNC_CAT_H, Wd = H * p.vbW / p.vbH, sc = p.vbH / H;
+  let acc = catAccessory(cond, p, o);
   const mood = glitchMood(cond, o);
-  // paupières sur le calque principal : prennent la couleur principale (se fondent dans la peau).
-  // wcat-lid (œil droit) sert aussi au wink ; wcat-lidl (gauche) seulement à plisser/fermer.
-  const lid = `<path class="wcat-lid" fill="${mainColor}" d="M26.631 26.571h5.455v5.455h-5.455Z"/><path class="wcat-lidl" fill="${mainColor}" d="M15.724 26.571h5.455v5.455h-5.455Z"/>`;
-  const layer = (color, cls, withAcc) =>
-    `<svg viewBox="0 0 51 46" class="${cls}"><path fill="${color}" d="${GLITCH_PATH}"/>${withAcc ? acc + lid : ''}</svg>`;
+  if (mood.startsWith('wcat-sleep')) acc += `<g class="wcat-z" transform="translate(${p.acc.zx} ${p.acc.zy}) scale(${(p.vbH / 46).toFixed(3)})">${`<path fill="${mainColor}" d="${WNC_Z}"/>`.repeat(3)}</g>`;
+  // oreilles : couchées sous la pluie, la grêle et l'orage, pivotées dans le sens du vent
+  const ev = /rain|pouring|lightning|hail/.test(cond) ? 'flat' : CAT_WIND.has(cond) ? 'swr' : 'base';
+  const g1 = (o.glow ?? WNC_CAT_GLOW) * 0.25 * sc, g2 = (o.glow ?? WNC_CAT_GLOW) * 0.5 * sc;
+  const X = -p.vbW, Y = -p.vbH, W3 = 3 * p.vbW, H3 = 3 * p.vbH;
+  const layer = (color, cls, withAcc) => {
+    const u = 'wc' + (++_wncUid), F = `filter="url(#${u}f)"`;
+    const mk = (id, d) => `<mask id="${u}${id}" maskUnits="userSpaceOnUse" x="${X}" y="${Y}" width="${W3}" height="${H3}">` +
+      `<rect x="${X}" y="${Y}" width="${W3}" height="${H3}" fill="#fff"/><path d="${d}" fill="#000"/></mask>`;
+    const ear = (sd) => `<g mask="url(#${u}e${sd})"><g ${F}><path fill="${color}" d="${p.ears[sd][ev].fill}"/></g></g>`;
+    // paupières sur le calque principal : prennent la couleur principale (se fondent dans la peau).
+    // wcat-lid (œil droit) sert aussi au wink ; wcat-lidl (gauche) seulement à plisser/fermer.
+    const lid = withAcc ? `<path class="wcat-lid" fill="${color}" d="${p.lidR}"/><path class="wcat-lidl" fill="${color}" d="${p.lidL}"/>` : '';
+    return `<svg viewBox="0 0 ${p.vbW} ${p.vbH}" class="${cls}"><defs>
+      <filter id="${u}f" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+        <feDropShadow dx="0" dy="0" stdDeviation="${g1.toFixed(2)}" flood-color="${color}"/>
+        <feDropShadow dx="0" dy="0" stdDeviation="${g2.toFixed(2)}" flood-color="${color}"/></filter>
+      ${mk('m', p.lids)}${mk('a', p.around)}${mk('n', p.notch)}${mk('eL', p.ears.L[ev].hole)}${mk('eR', p.ears.R[ev].hole)}</defs>
+      <g mask="url(#${u}n)"><g ${F}><path fill="${color}" d="${p.fix}"/></g></g>
+      <g mask="url(#${u}a)"><g mask="url(#${u}m)"><g ${F}><path fill="${color}" d="${p.head}"/></g></g>${ear('L')}${ear('R')}
+      <g ${F}>${lid}</g>${withAcc ? `<path class="wcat-slit" style="fill:var(--wcat-ink)" d="${p.acc.slit}"/>` : ''}</g>${withAcc ? acc : ''}</svg>`;
+  };
   // glow assorti à la couleur principale (via variable CSS lue par .wcat)
-  return `<div class="wcat ${mood}" style="--cat-glow:${mainColor};${o.vars || ''}">
+  const k = String(cond).replace(/[^a-z-]/g, '');
+  const wind = CAT_WIND.has(cond) || o.vent ? ' wcat-windy' : '';
+  return `<div class="wcat ${mood} wcat-k-${k}${wind}" style="--cat-glow:${mainColor};--cw:${Wd.toFixed(1)}px;--ch:${H}px;${o.vars || ''}">
     ${layer('#ff2d6b', 'wcat-r', false)}
     ${layer('#00e5ff', 'wcat-c', false)}
     ${layer(mainColor, 'wcat-m', true)}
@@ -1196,8 +1239,12 @@ const _EN = {
  "Force": "Strength",
  "Forte pluie": "Heavy rain",
  "Fréquence": "Frequency",
- "GLITCH le chat": "GLITCH the cat",
- "GLITCH le chat 🐱": "GLITCH the cat 🐱",
+ "Le chat (Heva ou Hulk)": "The cat (Heva or Hulk)",
+ "Le chat 🐱": "The cat 🐱",
+ "Chat": "Cat",
+ "Au hasard (défaut)": "Random (default)",
+ "Hauteur du chat (px)": "Cat height (px)",
+ "Halo du chat (px)": "Cat glow (px)",
  "Brouillard : yeux plissés (0-1)": "Fog: squinted eyes (0-1)",
  "Vent : seuil de l'écharpe (km/h)": "Wind: scarf threshold (km/h)",
  "Écharpe : amplitude": "Scarf: amplitude",
@@ -1212,7 +1259,7 @@ const _EN = {
  "Éclair : yeux fermés (ms)": "Lightning: eyes closed (ms)",
  "Météo active : sortie min (s)": "Active weather: min interval (s)",
  "Météo active : sortie max (s)": "Active weather: max interval (s)",
- "GLITCH réagit à la météo : plisse les yeux au brouillard, écharpe au-delà du seuil de vent, dort en boule la nuit claire, grelotte au gel, ferme les yeux aux éclairs. Par pluie, orage ou neige, il sort plus souvent.": "GLITCH reacts to the weather: squints in fog, wears a scarf above the wind threshold, sleeps curled up on clear nights, shivers in frost, closes its eyes at lightning. In rain, storms or snow it pops out more often.",
+ "Le chat (Heva ou Hulk) réagit à la météo : lunettes au soleil, nuage qui dérive quand c'est nuageux, yeux mi-clos par temps couvert, parapluie sous la pluie, éclair et affolement à l'orage, rafales, oreilles et écharpe qui claque au vent, écharpe et flocons à la neige, grêlons qui rebondissent, brume et yeux plissés au brouillard, sueur à la canicule, « ! » en cas d'exceptionnel, dort la nuit et ferme les yeux aux éclairs. Par pluie, vent, orage ou neige, il sort plus souvent.": "The cat (Heva or Hulk) reacts to the weather: sunglasses in the sun, a drifting cloud when partly cloudy, half-closed eyes when overcast, an umbrella in the rain, a flashing bolt and panic in storms, gusts, swivelled ears and a flapping scarf in the wind, a scarf and snowflakes in snow, bouncing hailstones, mist and squinting in fog, sweat in a heatwave, a “!” for exceptional weather, sleeps at night and closes its eyes at lightning. In rain, wind, storms or snow it pops out more often.",
  "Givre": "Frost",
  "Glissement (rack focus)": "Sliding (rack focus)",
  "Glow": "Glow",
@@ -1474,7 +1521,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
     _setLang(hass); if (this._lg !== _lang) { this._lg = _lang; this._renderSnap = null; }
     this._fetchForecast();
     this._render();
-    // ré-arme la vie de GLITCH si le timer est tombé (retour sur la vue : le DOM
+    // ré-arme la vie du chat si le timer est tombé (retour sur la vue : le DOM
     // persiste → _lastHtml inchangé → _startGlitchLife ne serait jamais rappelé)
     if (this._built && this._config.glitch && !this._glitchTimer) this._startGlitchLife();
     if (this._built && this._config.show_clock && !this._clockTimer) this._clockStart();
@@ -1676,7 +1723,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
     this._observeSize();
   }
 
-  // ResizeObserver : masque GLITCH quand la carte est trop étroite (portrait serré),
+  // ResizeObserver : masque le chat quand la carte est trop étroite (portrait serré),
   // pour qu'il ne chevauche JAMAIS le texte. Seuil 300px. On lit offsetWidth (fiable)
   // et on ignore les mesures à 0 (premier fire avant layout).
   _observeSize() {
@@ -2050,7 +2097,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
     this._glitchBlink();
   }
 
-  // GLITCH ferme les yeux à l'éclair ; caché, il sort d'abord (≈0.5 s pour émerger du divider).
+  // le chat ferme les yeux à l'éclair ; caché, il sort d'abord (≈0.5 s pour émerger du divider).
   _glitchBlink() {
     if (this._rm()) return;
     const c = this._config;
@@ -2511,7 +2558,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
     // la temperature n'ouvre le more-info que si une entite est configuree
     const tempA11y = this._config.entity
       ? ` role="button" tabindex="0" aria-label="${_t('Température')} ${tempTxt}${unit}"` : '';
-    // couleur de GLITCH = vigilance si alerte active, sinon vert plasma
+    // couleur du chat = vigilance si alerte active, sinon vert plasma
     const catColor = vigi ? vigi.color : '#4AF2A1';
 
     // LIBELLÉ DE CONDITION — nuance Météo-France quand elle est disponible.
@@ -2536,19 +2583,26 @@ class WeatherNeonCardWebgl extends HTMLElement {
       if (cl && !['unknown', 'unavailable', 'none', ''].includes(cl.toLowerCase())) condLabel = cl;
     }
     const gc = this._config;
-    this._glitchActive = GLITCH_ACTIVE.has(cond);
+    this._glitchActive = CAT_ACTIVE.has(cond);
+    if (!this._catM || this._catWant !== (gc.mascot || WNC_MASCOT)) {
+      this._catWant = gc.mascot || WNC_MASCOT;
+      this._catM = wncPickCat(String(this._catWant).toLowerCase());
+    }
     const glitch = gc.glitch ? glitchHtml(cond, catColor, {
+      mascot: this._catM, taille: gc.fx_glitch_taille, glow: gc.fx_glitch_halo,
+      nuit: !!this._isNight || NIGHT_CONDS.has(cond),
+      chaud: heatOn,
       vent: Number(windVal) * windK >= gc.fx_glitch_vent_seuil,
       gel: !!gc.fx_givre_toujours || (Number.isFinite(tempC) && tempC <= gc.frost_below),
       nuitDehors: gc.fx_glitch_nuit_dehors !== false,
       vars: `--plisse:${gc.fx_glitch_plisse};--eamp:${gc.fx_glitch_echarpe_amp}px;--edur:${gc.fx_glitch_echarpe_per}s;`
         + `--boule:${gc.fx_glitch_boule};--souffle:${gc.fx_glitch_souffle};--zs:${gc.fx_glitch_z_taille}px;`
-        + `--zdur:${gc.fx_glitch_z_periode}s;--grelot:${gc.fx_glitch_grelot}px`,
+        + `--zsc:${gc.fx_glitch_z_taille / 8};--zdur:${gc.fx_glitch_z_periode}s;--grelot:${gc.fx_glitch_grelot}px`,
     }) : '';
 
-    // GLITCH : planqué SOUS le divider du forecast, il émerge par rafales (cf glitch-header).
+    // le chat : planqué SOUS le divider du forecast, il émerge par rafales (cf glitch-header).
     // La bande .wcatband est clippée sur le divider ; le chat (.wcat) part caché et émerge.
-    const glitchBand = glitch ? `<div class="wcatband">${glitch}</div>` : '';
+    const glitchBand = glitch ? `<div class="wcatband" style="--ch:${gc.fx_glitch_taille}px">${glitch}</div>` : '';
 
     const clockHtml = this._config.show_clock
       ? `<div class="wclock wck-${this._config.clock_align}">${this._config.clock_date ? '<span class="wck-d"></span>' : ''}<b class="wck-t"></b></div>`
@@ -2576,7 +2630,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
       this._lastHtml = inner;
       this._fitGen++;   // la hauteur de la card a pu changer
       this._clockStart();
-      this._startGlitchLife();  // (re)lance la vie de GLITCH sur le nouvel élément
+      this._startGlitchLife();  // (re)lance la vie du chat sur le nouvel élément
       requestAnimationFrame(() => {
         this._measureFxH();
       });
@@ -2813,7 +2867,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
     };
   }
 
-  // GLITCH émerge du divider par RAFALES (principe glitch-header) : il pop, joue une
+  // le chat émerge du divider par RAFALES (principe glitch-header) : il pop, joue une
   // brique d'anim au hasard, replonge. Discret — apparition espacée, pas permanent.
   _startGlitchLife() {
     if (this._glitchTimer) { clearTimeout(this._glitchTimer); this._glitchTimer = null; }
@@ -5515,7 +5569,7 @@ WeatherNeonCardWebgl.styles = `
      Les canvas tournent en version allégée ; ici on coupe scanline + glitch +
      toutes les animations CSS résiduelles (drift nuages, comète, twinkle, etc.). */
   :host(.low-power) .wscan, :host(.reduced-motion) .wscan { display:none; }
-  :host(.low-power) .wcatband, :host(.reduced-motion) .wcatband { display:none; }   /* GLITCH off */
+  :host(.low-power) .wcatband, :host(.reduced-motion) .wcatband { display:none; }   /* chat off */
   :host(.low-power) .wforecast::after, :host(.reduced-motion) .wforecast::after { display:none; }   /* comète figée sinon */
   :host(.low-power) *, :host(.reduced-motion) * { animation:none !important; }
   /* …MAIS on garde le minimum d'animation météo voulu sur Companion :
@@ -5593,16 +5647,16 @@ WeatherNeonCardWebgl.styles = `
   .winner.wfog-on .wforecast::before { background:linear-gradient(90deg, transparent,
       rgba(255,255,255,.32) 12%, rgba(255,255,255,.32) 88%, transparent); }
 
-  /* ─── GLITCH émerge du DIVIDER du forecast (principe glitch-header.js) ───
+  /* ─── le chat émerge du DIVIDER du forecast (principe glitch-header.js) ───
         .wcatband = bande ancrée sur la ligne de séparation, clippée vers le haut ;
         le chat est planqué SOUS la ligne (translateY 100%) et pop par rafales (JS). */
-  .wcatband { position:absolute; left:0; right:0; bottom:100%; height:60px;
+  .wcatband { position:absolute; left:0; right:0; bottom:100%; height:calc(var(--ch,52px) * 1.45 + 8px);
     overflow:hidden; pointer-events:none; z-index:4; }
   /* X aléatoire le long du divider via --pop-x (posé par le JS), opacité réduite (discret) */
-  .wcat { width:58px; height:52px; position:absolute; bottom:0; left:var(--pop-x,42%);
+  .wcat { width:var(--cw,46px); height:var(--ch,52px); position:absolute; bottom:0; left:var(--pop-x,42%);
     transform:translateY(110%);  /* caché sous le divider au repos */
-    opacity:.62; mix-blend-mode:screen; filter:drop-shadow(0 0 7px var(--cat-glow,#4af2a1)); }
-  .wcat svg { position:absolute; left:0; top:0; width:58px; height:52px; }
+    opacity:.62; mix-blend-mode:screen; }
+  .wcat svg { position:absolute; left:0; top:0; width:100%; height:100%; }
   /* POP : émerge, joue, replonge (JS pose .wcat-pop le temps de l'apparition) */
   .wcat.wcat-pop { animation:wcatpop var(--pop-dur,2800ms) ease-in-out; }
   /* card trop étroite (portrait serré) → pas de pop */
@@ -5621,6 +5675,8 @@ WeatherNeonCardWebgl.styles = `
   .wcat svg { overflow:visible; }
   .wcat-lidl { transform-box:fill-box; transform-origin:center top; transform:scaleY(0); }
   .wcat-lid, .wcat-lidl { transition:transform .08s linear; }
+  .wcat-slit { opacity:0; transition:opacity .08s linear; }
+  .wcat-sleep .wcat-slit, .wcat-blink .wcat-slit { opacity:1; }
   .wcat-fog .wcat-lid, .wcat-fog .wcat-lidl { transform:scaleY(var(--plisse,.55)); }
   .wcat-sleep .wcat-lid, .wcat-sleep .wcat-lidl,
   .wcat-blink .wcat-lid, .wcat-blink .wcat-lidl { transform:scaleY(1); animation:none; }
@@ -5633,9 +5689,50 @@ WeatherNeonCardWebgl.styles = `
   .wcat-sleep .wcat-c { animation:wcatc 2.8s steps(2) infinite, wcatbreathe 3.2s ease-in-out infinite; }
   @keyframes wcatbreathe { 0%,100%{ scale:1.04 var(--boule,.85); }
     50%{ scale:1 calc(var(--boule,.85) + var(--souffle,.04)); } }
-  .wcat-z text { font:700 var(--zs,8px) monospace; opacity:0; animation:wcatz var(--zdur,2.6s) linear infinite; }
-  .wcat-z text:nth-child(2) { animation-delay:calc(var(--zdur,2.6s) * -.33); }
-  .wcat-z text:nth-child(3) { animation-delay:calc(var(--zdur,2.6s) * -.66); }
+  .wcat-z path { scale:var(--zsc,1); opacity:0; animation:wcatz var(--zdur,2.6s) linear infinite; }
+  .wcat-z path:nth-child(2) { animation-delay:calc(var(--zdur,2.6s) * -.33); }
+  .wcat-z path:nth-child(3) { animation-delay:calc(var(--zdur,2.6s) * -.66); }
+  .wcat-gust { animation:wcatgust 1.4s linear infinite; opacity:0; }
+  .wcat-gust:nth-of-type(2) { animation-delay:-.45s; }
+  .wcat-gust:nth-of-type(3) { animation-delay:-.9s; }
+  @keyframes wcatgust { 0%{opacity:0; transform:translateX(-30px)} 20%{opacity:.9} 70%{opacity:.6} 100%{opacity:0; transform:translateX(120px)} }
+  /* couleurs des accessoires : variables du thème HA, surchargeables */
+  .wcat { --wcat-acc:var(--warning-color,#ffe14d); --wcat-air:rgba(var(--rgb-primary-text-color,207,234,255),.85);
+    --wcat-ink:var(--card-background-color,#0b0b0b); --wcat-water:var(--info-color,#7df9ff); --wcat-alert:var(--error-color,#ff2d6b); }
+  /* orage : l'éclair clignote */
+  .wcat-bolt { animation:wcatbolt 1.3s steps(1) infinite; }
+  @keyframes wcatbolt { 0%,100%{opacity:1} 8%{opacity:.1} 12%{opacity:1} 46%{opacity:0} 52%{opacity:1} 56%{opacity:.2} 60%{opacity:1} }
+  /* pluie : le parapluie oscille (plus vite à l'averse) */
+  .wcat-umb { transform-box:view-box; animation:wcatumb 3.2s ease-in-out infinite; }
+  .wcat-k-pouring .wcat-umb { animation-duration:1.5s; }
+  @keyframes wcatumb { 0%,100%{rotate:-2.5deg} 50%{rotate:2.5deg} }
+  /* vent : l'écharpe claque */
+  .wcat-windy .wcat-scarf rect { animation-duration:calc(var(--edur,.6s) * .5); }
+  .wcat-windy .wcat-scarf { transform-box:fill-box; transform-origin:left center; animation:wcatflag 1.1s steps(3) infinite; }
+  @keyframes wcatflag { 0%,100%{rotate:-12deg} 50%{rotate:6deg} }
+  /* couvert : yeux mi-clos, la tête se balance doucement */
+  .wcat-cloudy .wcat-lid, .wcat-cloudy .wcat-lidl { transform:scaleY(.4); }
+  .wcat-cloudy svg { transform-origin:50% 90%; }
+  .wcat-cloudy .wcat-r { animation:wcatr 2.8s steps(2) infinite, wcatsway 6s ease-in-out infinite; }
+  .wcat-cloudy .wcat-c { animation:wcatc 2.8s steps(2) infinite, wcatsway 6s ease-in-out infinite; }
+  :where(.wcat-cloudy) .wcat-m { animation:wcatsway 6s ease-in-out infinite; }
+  @keyframes wcatsway { 0%,100%{rotate:-2deg} 50%{rotate:2deg} }
+  /* nuage, brume, flocons, grêle, sueur, alerte */
+  .wcat-cloud { animation:wcatcloud 7s ease-in-out infinite; }
+  @keyframes wcatcloud { 0%,100%{translate:-8px 0} 50%{translate:8px 0} }
+  .wcat-fogband { opacity:.5; animation:wcatfog 6s ease-in-out infinite alternate; }
+  .wcat-fogband + .wcat-fogband { animation-direction:alternate-reverse; }
+  @keyframes wcatfog { from{translate:-10px 0} to{translate:10px 0} }
+  .wcat-flake { opacity:0; animation:wcatflake 2.4s linear infinite; }
+  @keyframes wcatflake { 0%{opacity:0; translate:0 0} 15%,85%{opacity:.9} 100%{opacity:0; translate:3px 45px} }
+  .wcat-grain { opacity:0; animation:wcathail 1.65s infinite; }
+  @keyframes wcathail { 0%{opacity:0; translate:0 -32px; animation-timing-function:ease-in} 10%{opacity:1}
+    40%{translate:0 0; animation-timing-function:ease-out} 55%{translate:0 -9px; animation-timing-function:ease-in}
+    70%{translate:0 0} 85%{opacity:1} 100%{opacity:0; translate:0 0} }
+  .wcat-sweat { opacity:0; animation:wcatsweat 2.2s ease-in infinite; }
+  @keyframes wcatsweat { 0%{opacity:0; translate:0 0} 20%,80%{opacity:1} 100%{opacity:0; translate:0 14px} }
+  .wcat-alert { animation:wcatalert .9s steps(1) infinite; }
+  @keyframes wcatalert { 0%{opacity:1} 50%{opacity:0} }
   @keyframes wcatz { 0%{opacity:0; transform:translate(0,0)} 15%{opacity:1}
     100%{opacity:0; transform:translate(7px,-14px)} }
 
@@ -5655,7 +5752,7 @@ WeatherNeonCardWebgl.styles = `
   @keyframes wcatr { 0%,80%{transform:translate(0)} 85%{transform:translate(-4px,1px)} 91%{transform:translate(3px,-1px)} 97%{transform:translate(-2px,0)} }
   @keyframes wcatc { 0%,80%{transform:translate(0)} 85%{transform:translate(4px,-1px)} 91%{transform:translate(-3px,1px)} 97%{transform:translate(2px,0)} }
   /* propriété translate (et non transform) : se compose avec le translateY du pop, sinon
-     le grelottement écrase la position cachée et GLITCH reste sorti en permanence */
+     le grelottement écrase la position cachée et le chat reste sorti en permanence */
   @keyframes wcatshiver { 0%,100%{translate:0 0} 25%{translate:calc(var(--grelot,1.2px) * -1) 0} 75%{translate:var(--grelot,1.2px) .4px} }
   @keyframes wcatnod { 0%,100%{transform:translateY(0)} 30%{transform:translateY(4px)} 60%{transform:translateY(0)} 80%{transform:translateY(2px)} }
   @keyframes wcatvib { 0%,100%{transform:translate(0)} 50%{transform:translate(1.2px,-.6px)} }
@@ -6373,7 +6470,7 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
 
     this._group('Effets généraux', false, () => {
       this._toggle('neon_fx', 'Scanlines + temp glitchée', true);
-      this._toggle('glitch', 'GLITCH le chat', true);
+      this._toggle('glitch', 'Le chat (Heva ou Hulk)', true);
       this._toggle('orbitron', 'Typo Orbitron', false);
       this._toggle('respect_reduced_motion', 'Respecter le réglage système « réduire les animations »', true);
       this._toggle('mood_accent', 'Accent couleur = condition', true);
@@ -6385,8 +6482,11 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       this._toggle('fx_gl', 'Post-process WebGL (pluie/givre/chaleur/neige)', true);
     });
 
-    this._group('GLITCH le chat 🐱', false, () => {
-      this._hint("GLITCH réagit à la météo : plisse les yeux au brouillard, écharpe au-delà du seuil de vent, dort en boule la nuit claire, grelotte au gel, ferme les yeux aux éclairs. Par pluie, orage ou neige, il sort plus souvent.");
+    this._group('Le chat 🐱', false, () => {
+      this._hint("Le chat (Heva ou Hulk) réagit à la météo : lunettes au soleil, nuage qui dérive quand c'est nuageux, yeux mi-clos par temps couvert, parapluie sous la pluie, éclair et affolement à l'orage, rafales, oreilles et écharpe qui claque au vent, écharpe et flocons à la neige, grêlons qui rebondissent, brume et yeux plissés au brouillard, sueur à la canicule, « ! » en cas d'exceptionnel, dort la nuit et ferme les yeux aux éclairs. Par pluie, vent, orage ou neige, il sort plus souvent.");
+      this._select('mascot', 'Chat', [{ value: 'heva', label: 'Heva' }, { value: 'hulk', label: 'Hulk' }], 'Au hasard (défaut)');
+      this._number('fx_glitch_taille', 'Hauteur du chat (px)', { min: 30, max: 90, step: 1, ph: String(WNC_CAT_H) });
+      this._number('fx_glitch_halo', 'Halo du chat (px)', { min: 0, max: 16, step: 0.5, ph: String(WNC_CAT_GLOW) });
       this._number('fx_glitch_plisse', 'Brouillard : yeux plissés (0-1)', { min: 0, max: 1, step: 0.05, ph: '0.55' });
       this._number('fx_glitch_vent_seuil', "Vent : seuil de l'écharpe (km/h)", { min: 0, max: 150, step: 1, ph: '35' });
       this._number('fx_glitch_echarpe_amp', 'Écharpe : amplitude', { min: 0, max: 6, step: 0.1, ph: '2.5' });

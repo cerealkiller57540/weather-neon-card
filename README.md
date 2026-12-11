@@ -48,7 +48,9 @@ To see them on any day: `fx_lune_rouge_toujours: true`, `fx_lune_etoile_toujours
 - **Forecast tiles**, daily or hourly, through `weather.get_forecasts`, with a min/max bar coloured by temperature.
 - **Day and night from the sun**, not from the provider's fixed time slots, optionally refined by a light sensor (`lux_entity`).
 - **Weather warnings** (`alert_entity`, e.g. a Météo-France vigilance sensor) and **Atmo France** air-quality and pollen badges.
-- **Glitch the cat** pops out of the forecast divider from time to time, and reacts to the weather: sunglasses in the sun, umbrella in the rain, squinting in fog, a scarf in strong wind, curled up asleep on clear nights, shivering in frost, eyes shut at every lightning flash. He comes out more often when the weather is busy.
+- **Heva or Hulk, the pixel-art cats**, pop out of the forecast divider from time to time (one of the two at random, or the one you pick) and react to the weather: sunglasses in the sun, a drifting cloud, half-closed eyes when overcast, a swaying umbrella in the rain, a flashing bolt and panic in storms, gusts and a flapping scarf in the wind, snowflakes, bouncing hailstones, mist in fog, sweat in a heatwave, a blinking "!" for exceptional weather, asleep at night. They come out more often when the weather is busy. Accessory colours follow your theme (`--warning-color`, `--error-color`, `--info-color`, primary text and card background).
+
+<img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/cat.gif" alt="The cat in twelve weathers, animated: sunglasses in the sun, a pixel cloud when partly cloudy or cloudy, an umbrella in the rain, a lightning bolt in a storm, gusts in the wind, snowflakes and a scarf in snow, hailstones on its head, mist bands in fog, a red exclamation mark for exceptional weather, closed eyes and pixel z's at night, sweat drops in a heatwave" width="620">
 - **Visual editor** with grouped sections; every effect has its own slider and a "force visible" switch to tune it in any weather.
 - **One WebGL context** shared by every layer and every instance, kept alive when you change views: it stays well under the 8-context limit of Android WebViews. Pauses when off-screen, falls back to canvas rendering without WebGL, and scales the whole block down on narrow columns instead of squeezing it.
 
@@ -111,7 +113,9 @@ pollen_entity: sensor.atmo_france_qualite_globale_pollen_<zone>
 | `air_entity` (+ `air_entity_next`), `pollen_entity` (+ `pollen_entity_next`) | — | Air quality and pollen, today and tomorrow |
 | `reactive_bg` | `false` | Gradient background from the weather instead of the theme |
 | `mood_accent` | `true` | Accent colour follows the condition |
-| `glitch` | `true` | Glitch the cat |
+| `glitch` | `true` | The cat (Heva or Hulk) |
+| `mascot` | `random` | `random`, `heva` or `hulk` |
+| `fx_glitch_taille` / `fx_glitch_halo` | `52` / `7` | Cat height and glow, in px |
 | `particles` | `true` | All atmospheric effects |
 | `neon_fx` | `true` | Scanlines and glitched temperature |
 | `frost` / `frost_below` | `true` / `3` | Frost below this temperature (°C) |
@@ -133,7 +137,7 @@ pollen_entity: sensor.atmo_france_qualite_globale_pollen_<zone>
 | `fx_feu` / `fx_feu_toujours` | `true` / `false` | Fireworks easter egg / demo mode |
 | `fx_feu_dates` / `fx_feu_couleurs` | `07-14` / `#2f6bff,#f4f7ff,#ff2a3a` | Holiday dates (MM-DD, comma-separated) / fireworks palette; Dec 31 is always on, in gold |
 | `fx_avril` / `fx_avril_toujours` | `true` / `false` | April fool easter egg / demo mode |
-| `fx_glitch_*` | | Glitch's weather reactions: squint, wind threshold for the scarf (`fx_glitch_vent_seuil`, 35 km/h), sleep, shiver, lightning blink, how often he comes out (all in the editor's Glitch group) |
+| `fx_glitch_*` | | The cat's weather reactions: squint, wind threshold for the scarf (`fx_glitch_vent_seuil`, 35 km/h), sleep, shiver, lightning blink, how often it comes out (all in the editor's cat group) |
 | `largeur_ref` | `380` | Width the card is drawn at; narrower columns scale the whole block |
 | `show_clock` | `false` | Time banner at the top of the card (the card grows by about 18 px) |
 | `clock_align` / `clock_size` | `center` / `18` | `center` or `left`; time size in px |
