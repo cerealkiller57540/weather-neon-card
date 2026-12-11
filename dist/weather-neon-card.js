@@ -1,5 +1,5 @@
 /**
- * weather-neon-card v3.13.0
+ * weather-neon-card v3.13.1
  * Carte météo néon Neo Tokyo pour Home Assistant.
  * Icônes SVG animées · accent couleur par météo · forecast en tuiles + barre min/max ·
  * FX canvas (pluie, vent, brouillard, givre, éclairs ramifiés) · nuit étoilée + lune à
@@ -40,7 +40,7 @@
  *   air_entity (+ air_entity_next) / pollen_entity (+ pollen_entity_next)
  */
 
-const VERSION = '3.13.0';
+const VERSION = '3.13.1';
 
 /* Polices embarquees (woff2 latin, licence OFL 1.1, texte dans NOTICE.md du depot) : aucune requete vers Google Fonts.
  * Orbitron (c) 2018 The Orbitron Project Authors, SIL OFL 1.1 */
@@ -546,7 +546,7 @@ function buildConfig(raw) {
     fx_glitch_souffle:     _n(raw.fx_glitch_souffle, 0.04),     // nuit : amplitude de la respiration
     fx_glitch_z_taille:    _n(raw.fx_glitch_z_taille, 8),
     fx_glitch_z_periode:   _n(raw.fx_glitch_z_periode, 2.6),    // s
-    fx_glitch_nuit_dehors: raw.fx_glitch_nuit_dehors ?? true,   // reste sorti toute la nuit claire
+    fx_glitch_nuit_dehors: raw.fx_glitch_nuit_dehors ?? false,  // true = reste sorti toute la nuit claire
     fx_glitch_grelot:      _n(raw.fx_glitch_grelot, 1.2),       // px
     fx_glitch_clin_delai:  _n(raw.fx_glitch_clin_delai, 120),   // ms après l'éclair
     fx_glitch_clin_duree:  _n(raw.fx_glitch_clin_duree, 450),   // ms yeux fermés
@@ -830,7 +830,7 @@ function catAccessory(cond, p, o = {}) {
 // (quelle que soit la météo), grelotte si froid/neige/gel, plisse au brouillard.
 function glitchMood(cond, o = {}) {
   if (STORM_CONDS.has(cond)) return 'wcat-crazy';
-  if (o.nuit || NIGHT_CONDS.has(cond)) return 'wcat-sleep' + (o.nuitDehors ? ' wcat-out' : '');
+  if (o.nuit || NIGHT_CONDS.has(cond)) return 'wcat-sleep' + (o.nuitDehors && cond === 'clear-night' ? ' wcat-out' : '');
   if (CAT_SNOW.has(cond) || o.gel) return 'wcat-shiver';
   if (cond === 'fog') return 'wcat-fog';
   if (cond === 'cloudy') return 'wcat-cloudy';
@@ -6491,7 +6491,7 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       this._number('fx_glitch_vent_seuil', "Vent : seuil de l'écharpe (km/h)", { min: 0, max: 150, step: 1, ph: '35' });
       this._number('fx_glitch_echarpe_amp', 'Écharpe : amplitude', { min: 0, max: 6, step: 0.1, ph: '2.5' });
       this._number('fx_glitch_echarpe_per', 'Écharpe : période (s)', { min: 0.2, max: 2, step: 0.05, ph: '0.6' });
-      this._toggle('fx_glitch_nuit_dehors', 'Nuit : dort dehors', true);
+      this._toggle('fx_glitch_nuit_dehors', 'Nuit : dort dehors', false);
       this._number('fx_glitch_boule', 'Nuit : en boule', { min: 0.6, max: 1, step: 0.01, ph: '0.85' });
       this._number('fx_glitch_souffle', 'Nuit : respiration', { min: 0, max: 0.12, step: 0.005, ph: '0.04' });
       this._number('fx_glitch_z_taille', 'Nuit : taille des z', { min: 4, max: 16, step: 0.5, ph: '8' });
