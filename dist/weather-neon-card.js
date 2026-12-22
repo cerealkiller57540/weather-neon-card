@@ -1,5 +1,5 @@
 /**
- * weather-neon-card v3.13.1
+ * weather-neon-card v3.13.2
  * Carte météo néon Neo Tokyo pour Home Assistant.
  * Icônes SVG animées · accent couleur par météo · forecast en tuiles + barre min/max ·
  * FX canvas (pluie, vent, brouillard, givre, éclairs ramifiés) · nuit étoilée + lune à
@@ -40,7 +40,7 @@
  *   air_entity (+ air_entity_next) / pollen_entity (+ pollen_entity_next)
  */
 
-const VERSION = '3.13.1';
+const VERSION = '3.13.2';
 
 /* Polices embarquees (woff2 latin, licence OFL 1.1, texte dans NOTICE.md du depot) : aucune requete vers Google Fonts.
  * Orbitron (c) 2018 The Orbitron Project Authors, SIL OFL 1.1 */
@@ -1118,6 +1118,11 @@ function cleanLocationName(fn) {
 /* ── i18n FR/EN : la clé est la chaîne française (le français s'affiche tel quel) ── */
 let _lang = 'en';
 const _EN = {
+  'Entités secondaires': 'Secondary entities',
+  'Affichage': 'Display',
+  'Apparence': 'Appearance',
+  'Effets': 'Effects',
+  'Easter eggs': 'Easter eggs',
  "Horloge": "Clock",
  "Afficher l'heure (bandeau en haut)": "Show the time (banner at the top)",
  "Position": "Position",
@@ -6431,7 +6436,7 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
     // pour du hardcode -- c'est le nom REELLEMENT utilise en repli.
     const guess = (suffix) => this._guessPh(suffix);
 
-    this._group('Entités additionnelles', false, () => {
+    this._group('Entités secondaires', false, () => {
       this._entity('alert_entity', 'Vigilance (Météo-France)', 'sensor');
       this._entity('sun_entity', 'Soleil (lever/coucher)', 'sun', 'sun.sun (défaut)');
       this._entity('lux_entity', 'Luminosité (jour/nuit)', 'sensor', 'sensor.outdoor_illuminance');
@@ -6445,20 +6450,6 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       this._entity('pollen_entity_next', 'Pollens (J+1)', 'sensor');
     });
 
-    this._group('Prévisions & affichage', false, () => {
-      this._select('forecast_type', 'Type de prévision', [
-        { value: 'daily', label: _t('Par jour') }, { value: 'hourly', label: _t('Par heure') },
-        { value: 'twice_daily', label: _t('Deux fois par jour') }], null, 'daily');
-      this._number('forecast_count', 'Nb de jours/créneaux', { min: 1, max: 10, step: 1, ph: '5' });
-      this._toggle('show_name', 'Afficher le nom', true);
-      this._toggle('show_aside', 'Colonne lever/coucher/rafales', true);
-      this._toggle('condition_label', 'Libellé condition', true);
-      this._toggle('show_humidity', 'Humidité', true);
-      this._toggle('show_wind', 'Vent', true);
-      this._toggle('show_pressure', 'Pression', true);
-      this._toggle('show_atmo', 'Bloc air/pollens', true);
-    });
-
     this._group('Horloge', false, () => {
       this._toggle('show_clock', "Afficher l'heure (bandeau en haut)", false);
       this._select('clock_align', 'Position', [{ value: 'left', label: _t('À gauche') }], 'Centré (défaut)');
@@ -6468,21 +6459,8 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       this._number('clock_size', "Taille de l'heure (px)", { min: 10, max: 60, step: 1, ph: '18' });
     });
 
-    this._group('Effets généraux', false, () => {
-      this._toggle('neon_fx', 'Scanlines + temp glitchée', true);
-      this._toggle('glitch', 'Le chat (Heva ou Hulk)', true);
-      this._toggle('orbitron', 'Typo Orbitron', false);
-      this._toggle('respect_reduced_motion', 'Respecter le réglage système « réduire les animations »', true);
-      this._toggle('mood_accent', 'Accent couleur = condition', true);
-      this._toggle('reactive_bg', 'Fond réactif (écrase card-mod)', false);
-      this._toggle('night_from_sun', 'Jour/nuit recalculé (lux, repli soleil)', true);
-      this._toggle('particles', 'Particules CSS/canvas', true);
-      this._toggle('frost', 'Cristaux de givre', true);
-      this._number('frost_below', 'Seuil givre (°C)', { min: -20, max: 15, step: 1, ph: '3' });
-      this._toggle('fx_gl', 'Post-process WebGL (pluie/givre/chaleur/neige)', true);
-    });
-
     this._group('Le chat 🐱', false, () => {
+      this._toggle('glitch', 'Le chat (Heva ou Hulk)', true);
       this._hint("Le chat (Heva ou Hulk) réagit à la météo : lunettes au soleil, nuage qui dérive quand c'est nuageux, yeux mi-clos par temps couvert, parapluie sous la pluie, éclair et affolement à l'orage, rafales, oreilles et écharpe qui claque au vent, écharpe et flocons à la neige, grêlons qui rebondissent, brume et yeux plissés au brouillard, sueur à la canicule, « ! » en cas d'exceptionnel, dort la nuit et ferme les yeux aux éclairs. Par pluie, vent, orage ou neige, il sort plus souvent.");
       this._select('mascot', 'Chat', [{ value: 'heva', label: 'Heva' }, { value: 'hulk', label: 'Hulk' }], 'Au hasard (défaut)');
       this._number('fx_glitch_taille', 'Hauteur du chat (px)', { min: 30, max: 90, step: 1, ph: String(WNC_CAT_H) });
@@ -6503,242 +6481,261 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       this._number('fx_glitch_sortie_max', 'Météo active : sortie max (s)', { min: 2, max: 25, step: 0.5, ph: '8' });
     });
 
-    this._group('Ciel WebGL', false, () => {
-      this._toggle('sky', 'Couche ciel WebGL', true);
-      this._hint('sky_* : opacite/couverture/saturation/brume/profondeur = GAINS (1.00 = neutre), pas des absolus.');
-      this._number('sky_opacite', 'Opacité (maître-volume)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
-      this._number('sky_fond', 'Fond (dégradé)', { min: 0, max: 1, step: 0.05, ph: '0.00' });
-      this._number('sky_horizon', 'Hauteur horizon', { min: 0, max: 1, step: 0.02, ph: '0.86' });
-      this._number('sky_couverture', 'Couverture (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('sky_echelle', 'Échelle des nuages', { min: 0.2, max: 6, step: 0.1, ph: '2.20' });
-      this._number('sky_epaisseur', 'Épaisseur', { min: 0, max: 2, step: 0.05, ph: '0.90' });
-      this._number('sky_vitesse', 'Vitesse défilement', { min: 0, max: 1, step: 0.02, ph: '0.22' });
-      this._number('sky_direction', 'Direction (degrés)', { min: -360, max: 360, step: 1, ph: '-110' });
-      this._number('sky_relief', 'Relief (doublure argentée)', { min: 0, max: 3, step: 0.05, ph: '1.10' });
-      this._number('sky_crepuscule', 'Intensité crépuscule', { min: 0, max: 3, step: 0.05, ph: '1.20' });
-      this._number('sky_halo', 'Halo', { min: 0, max: 3, step: 0.05, ph: '0.90' });
-      this._number('sky_brume', 'Brume (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('sky_profondeur', 'Profondeur (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('sky_saturation', 'Saturation (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('sky_grain', 'Grain (tramage)', { min: 0, max: 1, step: 0.02, ph: '0.40' });
-      this._number('sky_nuit_reflet', 'Nuit — reflet lunaire', { min: 0, max: 3, step: 0.05, ph: '3.00' });
-      this._number('sky_nuit_plancher', 'Nuit — plancher opacité', { min: 0, max: 1, step: 0.02, ph: '0.35' });
-      this._number('sky_nuit_portee', 'Nuit — portée du halo', { min: 0, max: 3, step: 0.05, ph: '1.80' });
+    this._group('Affichage', false, () => {
+      this._select('forecast_type', 'Type de prévision', [
+        { value: 'daily', label: _t('Par jour') }, { value: 'hourly', label: _t('Par heure') },
+        { value: 'twice_daily', label: _t('Deux fois par jour') }], null, 'daily');
+      this._number('forecast_count', 'Nb de jours/créneaux', { min: 1, max: 10, step: 1, ph: '5' });
+      this._toggle('show_name', 'Afficher le nom', true);
+      this._toggle('show_aside', 'Colonne lever/coucher/rafales', true);
+      this._toggle('condition_label', 'Libellé condition', true);
+      this._toggle('show_humidity', 'Humidité', true);
+      this._toggle('show_wind', 'Vent', true);
+      this._toggle('show_pressure', 'Pression', true);
+      this._toggle('show_atmo', 'Bloc air/pollens', true);
     });
 
-    this._group('Pluie sur vitre', false, () => {
-      this._toggle('fx_pluie_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_pluie', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '0.70' });
-      this._number('fx_pluie_taille', 'Taille des gouttes', { min: 0, max: 3, step: 0.05, ph: '1.00' });
-      this._number('fx_pluie_dens', 'Densité', { min: 0, max: 2, step: 0.05, ph: '0.55' });
-      this._number('fx_pluie_refr', 'Réfraction', { min: 0, max: 3, step: 0.05, ph: '1.20' });
-      this._number('fx_pluie_buee', 'Buée', { min: 0, max: 2, step: 0.05, ph: '0.85' });
-      this._number('fx_pluie_glisse', 'Glissement (rack focus)', { min: 0, max: 3, step: 0.05, ph: '1.50' });
-      this._number('fx_pluie_spec', 'Spéculaire', { min: 0, max: 2, step: 0.05, ph: '0.75' });
-      this._number('fx_pluie_fond', "Averse en fond (derrière vitre)", { min: 0, max: 2, step: 0.05, ph: '0.80' });
+    this._group('Apparence', false, () => {
+      this._toggle('orbitron', 'Typo Orbitron', false);
+      this._toggle('mood_accent', 'Accent couleur = condition', true);
+      this._toggle('reactive_bg', 'Fond réactif (écrase card-mod)', false);
+      this._toggle('night_from_sun', 'Jour/nuit recalculé (lux, repli soleil)', true);
     });
 
-    this._group('Givre', false, () => {
-      this._toggle('fx_givre_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_givre', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('fx_givre_pente', 'Pente cristaux', { min: 0, max: 20, step: 0.5, ph: '5.00' });
-      this._number('fx_givre_force', 'Force', { min: 0, max: 30, step: 0.5, ph: '14.00' });
-      this._number('fx_givre_epais', 'Épaisseur', { min: 0, max: 2, step: 0.02, ph: '0.46' });
-      this._number('fx_givre_spec', 'Spéculaire', { min: 0, max: 5, step: 0.1, ph: '2.00' });
-      this._number('fx_givre_relief', 'Relief', { min: 0, max: 2, step: 0.05, ph: '0.60' });
-      this._number('fx_givre_tuile', 'Taille tuilage', { min: 1, max: 40, step: 1, ph: '16.00' });
-      this._number('fx_givre_teinte', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.35' });
-      this._number('fx_givre_paill', 'Paillettes', { min: 0, max: 1, step: 0.02, ph: '0.35' });
-      this._number('fx_givre_dens', 'Densité', { min: 0, max: 10, step: 0.1, ph: '3.20' });
-      this._number('fx_givre_couv', 'Couverture', { min: 0, max: 5, step: 0.1, ph: '2.40' });
-      this._hint('Clairières : le givre s\'écarte du contenu. Lisibilité = à quel point ça dégèle, seuil = à partir de quelle densité d\'encre, halo = jusqu\'où ça déborde autour de chaque texte.');
-      this._number('fx_givre_lis', 'Clairières : lisibilité', { min: 0, max: 2, step: 0.05, ph: '0.80' });
-      this._number('fx_givre_seuil', 'Clairières : seuil', { min: 0, max: 1, step: 0.01, ph: '0.06' });
-      this._number('fx_givre_halo', 'Clairières : halo (px)', { min: 0, max: 60, step: 1, ph: '18' });
-      this._hint('finesse/barbes/trait/grain/sinu : cache la mixmap (pas envoyés au shader), changer invalide le cache.');
-      this._number('fx_givre_finesse', 'Finesse (mixmap)', { min: 1, max: 20, step: 1, ph: '6' });
-      this._number('fx_givre_barbes', 'Barbes (mixmap)', { min: 1, max: 20, step: 1, ph: '5' });
-      this._number('fx_givre_trait', 'Trait (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
-      this._number('fx_givre_grain', 'Grain (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
-      this._number('fx_givre_sinu', 'Sinuosité (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.45' });
+    this._group('Effets', false, () => {
+      this._toggle('neon_fx', 'Scanlines + temp glitchée', true);
+      this._toggle('respect_reduced_motion', 'Respecter le réglage système « réduire les animations »', true);
+      this._toggle('particles', 'Particules CSS/canvas', true);
+      this._toggle('frost', 'Cristaux de givre', true);
+      this._number('frost_below', 'Seuil givre (°C)', { min: -20, max: 15, step: 1, ph: '3' });
+      this._toggle('fx_gl', 'Post-process WebGL (pluie/givre/chaleur/neige)', true);
+      this._group('Ciel WebGL', false, () => {
+        this._toggle('sky', 'Couche ciel WebGL', true);
+        this._hint('sky_* : opacite/couverture/saturation/brume/profondeur = GAINS (1.00 = neutre), pas des absolus.');
+        this._number('sky_opacite', 'Opacité (maître-volume)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
+        this._number('sky_fond', 'Fond (dégradé)', { min: 0, max: 1, step: 0.05, ph: '0.00' });
+        this._number('sky_horizon', 'Hauteur horizon', { min: 0, max: 1, step: 0.02, ph: '0.86' });
+        this._number('sky_couverture', 'Couverture (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('sky_echelle', 'Échelle des nuages', { min: 0.2, max: 6, step: 0.1, ph: '2.20' });
+        this._number('sky_epaisseur', 'Épaisseur', { min: 0, max: 2, step: 0.05, ph: '0.90' });
+        this._number('sky_vitesse', 'Vitesse défilement', { min: 0, max: 1, step: 0.02, ph: '0.22' });
+        this._number('sky_direction', 'Direction (degrés)', { min: -360, max: 360, step: 1, ph: '-110' });
+        this._number('sky_relief', 'Relief (doublure argentée)', { min: 0, max: 3, step: 0.05, ph: '1.10' });
+        this._number('sky_crepuscule', 'Intensité crépuscule', { min: 0, max: 3, step: 0.05, ph: '1.20' });
+        this._number('sky_halo', 'Halo', { min: 0, max: 3, step: 0.05, ph: '0.90' });
+        this._number('sky_brume', 'Brume (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('sky_profondeur', 'Profondeur (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('sky_saturation', 'Saturation (gain)', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('sky_grain', 'Grain (tramage)', { min: 0, max: 1, step: 0.02, ph: '0.40' });
+        this._number('sky_nuit_reflet', 'Nuit — reflet lunaire', { min: 0, max: 3, step: 0.05, ph: '3.00' });
+        this._number('sky_nuit_plancher', 'Nuit — plancher opacité', { min: 0, max: 1, step: 0.02, ph: '0.35' });
+        this._number('sky_nuit_portee', 'Nuit — portée du halo', { min: 0, max: 3, step: 0.05, ph: '1.80' });
+      });
+      this._group('Pluie sur vitre', false, () => {
+        this._toggle('fx_pluie_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_pluie', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '0.70' });
+        this._number('fx_pluie_taille', 'Taille des gouttes', { min: 0, max: 3, step: 0.05, ph: '1.00' });
+        this._number('fx_pluie_dens', 'Densité', { min: 0, max: 2, step: 0.05, ph: '0.55' });
+        this._number('fx_pluie_refr', 'Réfraction', { min: 0, max: 3, step: 0.05, ph: '1.20' });
+        this._number('fx_pluie_buee', 'Buée', { min: 0, max: 2, step: 0.05, ph: '0.85' });
+        this._number('fx_pluie_glisse', 'Glissement (rack focus)', { min: 0, max: 3, step: 0.05, ph: '1.50' });
+        this._number('fx_pluie_spec', 'Spéculaire', { min: 0, max: 2, step: 0.05, ph: '0.75' });
+        this._number('fx_pluie_fond', "Averse en fond (derrière vitre)", { min: 0, max: 2, step: 0.05, ph: '0.80' });
+      });
+      this._group('Givre', false, () => {
+        this._toggle('fx_givre_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_givre', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('fx_givre_pente', 'Pente cristaux', { min: 0, max: 20, step: 0.5, ph: '5.00' });
+        this._number('fx_givre_force', 'Force', { min: 0, max: 30, step: 0.5, ph: '14.00' });
+        this._number('fx_givre_epais', 'Épaisseur', { min: 0, max: 2, step: 0.02, ph: '0.46' });
+        this._number('fx_givre_spec', 'Spéculaire', { min: 0, max: 5, step: 0.1, ph: '2.00' });
+        this._number('fx_givre_relief', 'Relief', { min: 0, max: 2, step: 0.05, ph: '0.60' });
+        this._number('fx_givre_tuile', 'Taille tuilage', { min: 1, max: 40, step: 1, ph: '16.00' });
+        this._number('fx_givre_teinte', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.35' });
+        this._number('fx_givre_paill', 'Paillettes', { min: 0, max: 1, step: 0.02, ph: '0.35' });
+        this._number('fx_givre_dens', 'Densité', { min: 0, max: 10, step: 0.1, ph: '3.20' });
+        this._number('fx_givre_couv', 'Couverture', { min: 0, max: 5, step: 0.1, ph: '2.40' });
+        this._hint('Clairières : le givre s\'écarte du contenu. Lisibilité = à quel point ça dégèle, seuil = à partir de quelle densité d\'encre, halo = jusqu\'où ça déborde autour de chaque texte.');
+        this._number('fx_givre_lis', 'Clairières : lisibilité', { min: 0, max: 2, step: 0.05, ph: '0.80' });
+        this._number('fx_givre_seuil', 'Clairières : seuil', { min: 0, max: 1, step: 0.01, ph: '0.06' });
+        this._number('fx_givre_halo', 'Clairières : halo (px)', { min: 0, max: 60, step: 1, ph: '18' });
+        this._hint('finesse/barbes/trait/grain/sinu : cache la mixmap (pas envoyés au shader), changer invalide le cache.');
+        this._number('fx_givre_finesse', 'Finesse (mixmap)', { min: 1, max: 20, step: 1, ph: '6' });
+        this._number('fx_givre_barbes', 'Barbes (mixmap)', { min: 1, max: 20, step: 1, ph: '5' });
+        this._number('fx_givre_trait', 'Trait (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
+        this._number('fx_givre_grain', 'Grain (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.55' });
+        this._number('fx_givre_sinu', 'Sinuosité (mixmap)', { min: 0, max: 2, step: 0.05, ph: '0.45' });
+      });
+      this._group('Vent & brouillard', false, () => {
+        this._number('fx_brouillard', 'Brouillard', { min: 0, max: 2, step: 0.05, ph: '0.80' });
+        this._toggle('fx_vent_toujours', 'Vent toujours visible (démo)', false);
+        this._number('fx_vent_warp', 'Vent — déformation', { min: 0, max: 20, step: 0.5, ph: '7.00' });
+        this._number('fx_vent_turb', 'Vent — turbulence', { min: 0, max: 10, step: 0.1, ph: '2.40' });
+        this._number('fx_vent_swirl', 'Vent — tourbillon', { min: 0, max: 2, step: 0.05, ph: '0.40' });
+        this._number('fx_vent_teinte', 'Vent — teinte', { min: 0, max: 1, step: 0.02, ph: '0.55' });
+        this._toggle('fx_brouillard_toujours', 'Brouillard toujours visible (démo)', false);
+        this._number('fx_antibrouillard', 'Anti-brouillards — lisibilité des textes en brouillard ou neige (0 = éteints)', { min: 0, max: 1, step: 0.05, ph: '0.70' });
+        this._hint('Brouillard billboards (nappes WebGL).');
+        this._number('fogx_level', 'Brouillard billboards — niveau', { min: 0, max: 1, step: 0.05, ph: '0.80' });
+        this._number('fogx_count', 'Brouillard billboards — nombre', { min: 0, max: 400, step: 10, ph: '150' });
+        this._number('fogx_size', 'Brouillard billboards — taille', { min: 0, max: 3, step: 0.05, ph: '1.30' });
+        this._number('fogx_opacity', 'Brouillard billboards — opacité', { min: 0, max: 1, step: 0.01, ph: '0.09' });
+        this._number('fogx_speed', 'Brouillard billboards — vitesse', { min: 0, max: 2, step: 0.05, ph: '0.70' });
+        this._number('fogx_spin', 'Brouillard billboards — rotation', { min: 0, max: 2, step: 0.05, ph: '0.60' });
+        this._number('fogx_hue', 'Brouillard billboards — teinte', { min: 0, max: 1, step: 0.02, ph: '0.30' });
+        this._number('fogx_blink', 'Brouillard billboards — scintillement', { min: 0, max: 1, step: 0.02, ph: '0.25' });
+        this._number('fogx_ground', 'Brouillard billboards — nappe basse', { min: 0, max: 1, step: 0.02, ph: '0.45' });
+      });
+      this._group('Lune', false, () => {
+        this._toggle('fx_lune', 'Lune photo-réaliste (WebGL)', true);
+        this._toggle('fx_lune_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_lune_taille', 'Taille (px)', { min: 20, max: 200, step: 1, ph: '96' });
+        this._number('fx_lune_doux', 'Douceur terminateur', { min: 0, max: 0.3, step: 0.005, ph: '0.045' });
+        this._number('fx_lune_relief', 'Relief cratères', { min: 0, max: 2, step: 0.05, ph: '0.60' });
+        this._number('fx_lune_limbe', 'Assombrissement limbe', { min: 0, max: 2, step: 0.05, ph: '0.70' });
+        this._number('fx_lune_cendree', 'Lumière cendrée', { min: 0, max: 1, step: 0.02, ph: '0.16' });
+        this._number('fx_lune_nuit', 'Face nuit', { min: 0, max: 1, step: 0.02, ph: '0.35' });
+        this._number('fx_lune_teinte', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.30' });
+        this._number('fx_lune_eclat', 'Éclat', { min: 0, max: 3, step: 0.05, ph: '1.05' });
+        this._number('fx_lune_halo', 'Halo (px)', { min: 0, max: 60, step: 1, ph: '20' });
+        this._number('fx_lune_halok', 'Halo (intensité)', { min: 0, max: 2, step: 0.02, ph: '0.40' });
+        this._number('fx_lune_incl', 'Inclinaison (degrés)', { min: -90, max: 90, step: 1, ph: '-18' });
+        this._number('fx_lune_grain', 'Grain', { min: 0, max: 1, step: 0.02, ph: '0.25' });
+      });
+      this._group('Neige', false, () => {
+        this._toggle('fx_neige_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_neige', 'Intensité (nombre effectif)', { min: 0, max: 1, step: 0.05, ph: '0.75' });
+        this._number('fx_neige_nb', 'Nombre de flocons (plafond)', { min: 100, max: 5000, step: 100, ph: '1500' });
+        this._number('fx_neige_taille', 'Taille', { min: 0.2, max: 2, step: 0.05, ph: '0.40' });
+        this._number('fx_neige_grav', 'Chute', { min: 0.1, max: 3, step: 0.05, ph: '1.00' });
+        this._number('fx_neige_vent', 'Vent (rafales)', { min: 0, max: 1.2, step: 0.05, ph: '0.55' });
+        this._number('fx_neige_balanc', 'Ballant', { min: 0, max: 3, step: 0.05, ph: '2.35' });
+        this._number('fx_neige_prof', 'Profondeur (écart des plans)', { min: 0.5, max: 8, step: 0.1, ph: '6.6' });
+        this._number('fx_neige_bokeh', 'Flou premier plan', { min: 0, max: 1, step: 0.05, ph: '0.90' });
+        this._number('fx_neige_fondu', 'Fondu des lointains', { min: 0, max: 1, step: 0.05, ph: '0.50' });
+        this._number('fx_neige_teinte', 'Teinte cyan', { min: 0, max: 1, step: 0.05, ph: '0.20' });
+      });
+      this._group('Canicule', false, () => {
+        this._toggle('fx_chaleur_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_chaleur', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '0.95' });
+        this._number('fx_chaleur_amp', 'Amplitude', { min: 0, max: 40, step: 0.5, ph: '18.00' });
+        this._number('fx_chaleur_freq', 'Fréquence', { min: 0, max: 20, step: 0.5, ph: '7.00' });
+        this._number('fx_chaleur_agl', 'Angle', { min: 0, max: 20, step: 0.5, ph: '5.50' });
+        this._number('fx_chaleur_mont', 'Montée', { min: 0, max: 2, step: 0.05, ph: '0.55' });
+        this._number('fx_chaleur_brass', 'Brassage', { min: 0, max: 2, step: 0.05, ph: '0.60' });
+        this._number('fx_chaleur_src', 'Source', { min: 0, max: 1, step: 0.02, ph: '0.10' });
+        this._number('fx_chaleur_dec', 'Décalage', { min: 0, max: 3, step: 0.05, ph: '1.30' });
+        this._number('fx_chaleur_aniso', 'Anisotropie', { min: 0, max: 2, step: 0.05, ph: '0.75' });
+        this._number('fx_chaleur_mir', 'Mirage', { min: 0, max: 1, step: 0.02, ph: '0.30' });
+        this._number('fx_chaleur_glow', 'Glow', { min: 0, max: 2, step: 0.05, ph: '0.65' });
+        this._number('fx_chaleur_teint', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.45' });
+        this._number('fx_chaleur_sat', 'Saturation', { min: 0, max: 1, step: 0.02, ph: '0.30' });
+        this._number('fx_chaleur_grain', 'Grain', { min: 0, max: 1, step: 0.02, ph: '0.25' });
+      });
+      this._group("Transverses (cumuls d'effets)", false, () => {
+        this._number('fx_plafond', 'Plafond cumul vitre', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('fx_partage_vitre', 'Partage vitre entre effets', { min: 0, max: 1, step: 0.02, ph: '0.50' });
+        this._number('fx_recul_brume', 'Recul brume (cumul)', { min: 0, max: 1, step: 0.02, ph: '0.60' });
+        this._number('fx_recul_givre', 'Recul givre (cumul)', { min: 0, max: 1, step: 0.02, ph: '0.70' });
+        this._number('fx_recul_givre_neige', 'Recul givre si neige', { min: 0, max: 1, step: 0.02, ph: '0.45' });
+        this._number('largeur_ref', 'Largeur de référence (px)', { min: 200, max: 800, step: 10, ph: '380' });
+      });
     });
 
-    this._group('Vent & brouillard', false, () => {
-      this._number('fx_brouillard', 'Brouillard', { min: 0, max: 2, step: 0.05, ph: '0.80' });
-      this._toggle('fx_vent_toujours', 'Vent toujours visible (démo)', false);
-      this._number('fx_vent_warp', 'Vent — déformation', { min: 0, max: 20, step: 0.5, ph: '7.00' });
-      this._number('fx_vent_turb', 'Vent — turbulence', { min: 0, max: 10, step: 0.1, ph: '2.40' });
-      this._number('fx_vent_swirl', 'Vent — tourbillon', { min: 0, max: 2, step: 0.05, ph: '0.40' });
-      this._number('fx_vent_teinte', 'Vent — teinte', { min: 0, max: 1, step: 0.02, ph: '0.55' });
-      this._toggle('fx_brouillard_toujours', 'Brouillard toujours visible (démo)', false);
-      this._number('fx_antibrouillard', 'Anti-brouillards — lisibilité des textes en brouillard ou neige (0 = éteints)', { min: 0, max: 1, step: 0.05, ph: '0.70' });
-      this._hint('Brouillard billboards (nappes WebGL).');
-      this._number('fogx_level', 'Brouillard billboards — niveau', { min: 0, max: 1, step: 0.05, ph: '0.80' });
-      this._number('fogx_count', 'Brouillard billboards — nombre', { min: 0, max: 400, step: 10, ph: '150' });
-      this._number('fogx_size', 'Brouillard billboards — taille', { min: 0, max: 3, step: 0.05, ph: '1.30' });
-      this._number('fogx_opacity', 'Brouillard billboards — opacité', { min: 0, max: 1, step: 0.01, ph: '0.09' });
-      this._number('fogx_speed', 'Brouillard billboards — vitesse', { min: 0, max: 2, step: 0.05, ph: '0.70' });
-      this._number('fogx_spin', 'Brouillard billboards — rotation', { min: 0, max: 2, step: 0.05, ph: '0.60' });
-      this._number('fogx_hue', 'Brouillard billboards — teinte', { min: 0, max: 1, step: 0.02, ph: '0.30' });
-      this._number('fogx_blink', 'Brouillard billboards — scintillement', { min: 0, max: 1, step: 0.02, ph: '0.25' });
-      this._number('fogx_ground', 'Brouillard billboards — nappe basse', { min: 0, max: 1, step: 0.02, ph: '0.45' });
-    });
-
-    this._group('Lune', false, () => {
-      this._toggle('fx_lune', 'Lune photo-réaliste (WebGL)', true);
-      this._toggle('fx_lune_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_lune_taille', 'Taille (px)', { min: 20, max: 200, step: 1, ph: '96' });
-      this._number('fx_lune_doux', 'Douceur terminateur', { min: 0, max: 0.3, step: 0.005, ph: '0.045' });
-      this._number('fx_lune_relief', 'Relief cratères', { min: 0, max: 2, step: 0.05, ph: '0.60' });
-      this._number('fx_lune_limbe', 'Assombrissement limbe', { min: 0, max: 2, step: 0.05, ph: '0.70' });
-      this._number('fx_lune_cendree', 'Lumière cendrée', { min: 0, max: 1, step: 0.02, ph: '0.16' });
-      this._number('fx_lune_nuit', 'Face nuit', { min: 0, max: 1, step: 0.02, ph: '0.35' });
-      this._number('fx_lune_teinte', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.30' });
-      this._number('fx_lune_eclat', 'Éclat', { min: 0, max: 3, step: 0.05, ph: '1.05' });
-      this._number('fx_lune_halo', 'Halo (px)', { min: 0, max: 60, step: 1, ph: '20' });
-      this._number('fx_lune_halok', 'Halo (intensité)', { min: 0, max: 2, step: 0.02, ph: '0.40' });
-      this._number('fx_lune_incl', 'Inclinaison (degrés)', { min: -90, max: 90, step: 1, ph: '-18' });
-      this._number('fx_lune_grain', 'Grain', { min: 0, max: 1, step: 0.02, ph: '0.25' });
-    });
-
-    this._group('Neige', false, () => {
-      this._toggle('fx_neige_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_neige', 'Intensité (nombre effectif)', { min: 0, max: 1, step: 0.05, ph: '0.75' });
-      this._number('fx_neige_nb', 'Nombre de flocons (plafond)', { min: 100, max: 5000, step: 100, ph: '1500' });
-      this._number('fx_neige_taille', 'Taille', { min: 0.2, max: 2, step: 0.05, ph: '0.40' });
-      this._number('fx_neige_grav', 'Chute', { min: 0.1, max: 3, step: 0.05, ph: '1.00' });
-      this._number('fx_neige_vent', 'Vent (rafales)', { min: 0, max: 1.2, step: 0.05, ph: '0.55' });
-      this._number('fx_neige_balanc', 'Ballant', { min: 0, max: 3, step: 0.05, ph: '2.35' });
-      this._number('fx_neige_prof', 'Profondeur (écart des plans)', { min: 0.5, max: 8, step: 0.1, ph: '6.6' });
-      this._number('fx_neige_bokeh', 'Flou premier plan', { min: 0, max: 1, step: 0.05, ph: '0.90' });
-      this._number('fx_neige_fondu', 'Fondu des lointains', { min: 0, max: 1, step: 0.05, ph: '0.50' });
-      this._number('fx_neige_teinte', 'Teinte cyan', { min: 0, max: 1, step: 0.05, ph: '0.20' });
-    });
-
-    this._group('Canicule', false, () => {
-      this._toggle('fx_chaleur_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_chaleur', 'Intensité', { min: 0, max: 2, step: 0.05, ph: '0.95' });
-      this._number('fx_chaleur_amp', 'Amplitude', { min: 0, max: 40, step: 0.5, ph: '18.00' });
-      this._number('fx_chaleur_freq', 'Fréquence', { min: 0, max: 20, step: 0.5, ph: '7.00' });
-      this._number('fx_chaleur_agl', 'Angle', { min: 0, max: 20, step: 0.5, ph: '5.50' });
-      this._number('fx_chaleur_mont', 'Montée', { min: 0, max: 2, step: 0.05, ph: '0.55' });
-      this._number('fx_chaleur_brass', 'Brassage', { min: 0, max: 2, step: 0.05, ph: '0.60' });
-      this._number('fx_chaleur_src', 'Source', { min: 0, max: 1, step: 0.02, ph: '0.10' });
-      this._number('fx_chaleur_dec', 'Décalage', { min: 0, max: 3, step: 0.05, ph: '1.30' });
-      this._number('fx_chaleur_aniso', 'Anisotropie', { min: 0, max: 2, step: 0.05, ph: '0.75' });
-      this._number('fx_chaleur_mir', 'Mirage', { min: 0, max: 1, step: 0.02, ph: '0.30' });
-      this._number('fx_chaleur_glow', 'Glow', { min: 0, max: 2, step: 0.05, ph: '0.65' });
-      this._number('fx_chaleur_teint', 'Teinte', { min: 0, max: 1, step: 0.02, ph: '0.45' });
-      this._number('fx_chaleur_sat', 'Saturation', { min: 0, max: 1, step: 0.02, ph: '0.30' });
-      this._number('fx_chaleur_grain', 'Grain', { min: 0, max: 1, step: 0.02, ph: '0.25' });
-    });
-
-    this._group('Lune — easter eggs (lune rouge, Étoile de la Mort)', false, () => {
-      this._hint("Dates fixes, la nuit : 31/10 et vendredi 13 → lune rouge, 4 mai → Étoile de la Mort. La lune suit sa phase réelle. Les interrupteurs « toujours » = démo, jamais en prod ; l'Étoile l'emporte si les deux sont actifs.");
-      this._toggle('fx_lune_dates', 'Dates fixes (31/10, vendredi 13, 4 mai)', true);
-      this._toggle('fx_lune_rouge_toujours', 'Lune rouge + crâne — toujours (démo)', false);
-      this._toggle('fx_lune_etoile_toujours', 'Étoile de la Mort — toujours (démo)', false);
-      this._number('fx_lune_rouge', 'Lune rouge — teinte sang', { min: 0, max: 1, step: 0.01, ph: '0.90' });
-      this._number('fx_lune_eclipse', 'Lune rouge — éclipse (face sombre visible)', { min: 0, max: 1, step: 0.01, ph: '0.60' });
-      this._number('fx_lune_clarte', 'Lune rouge — clarté', { min: 0.3, max: 1.5, step: 0.01, ph: '0.85' });
-      this._number('fx_lune_opacite', 'Lune rouge — opacité du disque', { min: 0.3, max: 1, step: 0.01, ph: '0.90' });
-      this._number('fx_lune_crane', 'Crâne — force', { min: 0, max: 1, step: 0.01, ph: '0.75' });
-      this._number('fx_lune_crane_taille', 'Crâne — taille (x diamètre)', { min: 0.3, max: 1.2, step: 0.01, ph: '0.72' });
-      this._number('fx_lune_crane_y', 'Crâne — décalage vertical', { min: -0.3, max: 0.3, step: 0.01, ph: '0.02' });
-      this._number('fx_lune_crane_inv', 'Crâne — 0 sombre / 1 lumineux', { min: 0, max: 1, step: 0.01, ph: '0.14' });
-      this._number('fx_lune_etoile_phase', 'Étoile de la Mort — suit la phase', { min: 0, max: 1, step: 0.01, ph: '0.00' });
-      this._number('fx_lune_etoile_eclat', 'Étoile de la Mort — éclat', { min: 0.5, max: 1.6, step: 0.01, ph: '1.00' });
-      this._number('fx_lune_etoile_halo', 'Étoile de la Mort — halo (px)', { min: 0, max: 60, step: 1, ph: '25' });
-      this._number('fx_lune_etoile_halok', 'Étoile de la Mort — intensité du halo', { min: 0, max: 1, step: 0.01, ph: '0.80' });
-    });
-
-    this._group('Aurore boréale (easter egg)', false, () => {
-      this._hint("Ne se déclenche que lune noire + ciel dégagé + nuit. fx_aurore_toujours = mode démo, jamais en prod.");
-      this._toggle('fx_aurore', 'Activer', true);
-      this._toggle('fx_aurore_toujours', 'Toujours visible (démo)', false);
-      this._number('fx_aurore_lune', 'Seuil disque lunaire éclairé', { min: 0, max: 0.5, step: 0.01, ph: '0.07' });
-      this._number('fx_aurore_base', 'Position de base', { min: 0, max: 1, step: 0.01, ph: '0.563' });
-      this._number('fx_aurore_amplitude', 'Amplitude', { min: 0, max: 1, step: 0.01, ph: '0.24' });
-      this._number('fx_aurore_sigma', 'Épaisseur (sigma)', { min: 0, max: 2, step: 0.02, ph: '0.90' });
-      this._number('fx_aurore_plis', 'Plis', { min: 0, max: 10, step: 0.1, ph: '3.40' });
-      this._number('fx_aurore_fin', 'Finesse', { min: 0, max: 1, step: 0.02, ph: '0.20' });
-      this._number('fx_aurore_derive', 'Dérive', { min: 0, max: 1, step: 0.01, ph: '0.14' });
-      this._number('fx_aurore_ondulation', 'Ondulation', { min: 0, max: 1, step: 0.02, ph: '0.40' });
-      this._number('fx_aurore_vert', 'Canal vert', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('fx_aurore_rouge', 'Canal rouge', { min: 0, max: 2, step: 0.05, ph: '1.45' });
-      this._number('fx_aurore_bleu', 'Canal bleu', { min: 0, max: 2, step: 0.05, ph: '1.85' });
-      this._number('fx_aurore_nappes', 'Nombre de nappes', { min: 1, max: 6, step: 1, ph: '3' });
-      this._number('fx_aurore_largeur', 'Largeur', { min: 0, max: 1, step: 0.02, ph: '0.66' });
-      this._number('fx_aurore_centre', 'Centre', { min: 0, max: 1, step: 0.02, ph: '0.55' });
-      this._number('fx_aurore_pulse', 'Pulsation', { min: 0, max: 2, step: 0.05, ph: '0.90' });
-      this._number('fx_aurore_opacite', 'Opacité', { min: 0, max: 1, step: 0.02, ph: '0.80' });
-    });
-
-    this._group('E.T. pleine lune (easter egg)', false, () => {
-      this._hint("Pleine lune + ciel dégagé + nuit : un passage à l'affichage, puis à chaque tap sur la lune. fx_et_toujours = mode démo, jamais en prod.");
-      this._toggle('fx_et', 'Activer', true);
-      this._toggle('fx_et_toujours', 'Toujours actif (démo)', false);
-      this._number('fx_et_lune', 'Seuil disque lunaire éclairé', { min: 0.5, max: 1, step: 0.01, ph: '0.93' });
-      this._number('fx_et_echelle', 'Taille du vélo (x diamètre)', { min: 0.1, max: 0.6, step: 0.01, ph: '0.29' });
-      this._number('fx_et_duree', 'Durée du passage (s)', { min: 1, max: 12, step: 0.1, ph: '4.5' });
-      this._number('fx_et_etendue', 'Étendue (x rayon)', { min: 1, max: 3, step: 0.05, ph: '1.60' });
-      this._number('fx_et_passage', 'Hauteur de passage (x rayon)', { min: -1, max: 1, step: 0.01, ph: '0.05' });
-      this._number('fx_et_montee', 'Montée (x rayon)', { min: -1, max: 1.5, step: 0.01, ph: '0.45' });
-      this._number('fx_et_arc', 'Arc (x rayon)', { min: -0.5, max: 0.5, step: 0.01, ph: '0.12' });
-      this._number('fx_et_cabre', 'Cabré (°)', { min: -30, max: 30, step: 1, ph: '-6' });
-      this._number('fx_et_ondule', 'Battement de la cape', { min: 0, max: 1.5, step: 0.05, ph: '0.50' });
-    });
-
-    this._group('Père Noël en décembre (easter egg)', false, () => {
-      this._hint("Toutes les nuits de décembre, le traîneau passe devant la lune (à la place d'E.T.) : un passage à l'affichage, puis à chaque tap sur la lune. fx_noel_toujours = mode démo, jamais en prod.");
-      this._toggle('fx_noel', 'Activer', true);
-      this._toggle('fx_noel_toujours', 'Toujours actif (démo)', false);
-      this._number('fx_noel_echelle', 'Largeur du cortège (x diamètre)', { min: 0.1, max: 2.5, step: 0.01, ph: '0.40' });
-      this._number('fx_noel_rennes', 'Nombre de rennes', { min: 1, max: 9, step: 1, ph: '4' });
-      this._number('fx_noel_duree', 'Durée du passage (s)', { min: 1.5, max: 15, step: 0.1, ph: '6.0' });
-      this._number('fx_noel_etendue', 'Étendue (x rayon)', { min: 1, max: 4, step: 0.05, ph: '2.20' });
-      this._number('fx_noel_passage', 'Hauteur de passage (x rayon)', { min: -0.8, max: 0.8, step: 0.02, ph: '0.00' });
-      this._number('fx_noel_montee', 'Montée (x rayon)', { min: 0, max: 1.5, step: 0.02, ph: '0.35' });
-      this._number('fx_noel_arc', 'Arc (x rayon)', { min: 0, max: 0.8, step: 0.02, ph: '0.32' });
-      this._number('fx_noel_cabre', 'Cabré (°)', { min: -20, max: 20, step: 1, ph: '0' });
-      this._number('fx_noel_galop', 'Galop des rennes', { min: 0, max: 1.5, step: 0.05, ph: '0.80' });
-      this._number('fx_noel_houle', "Tangage de l'attelage", { min: 0, max: 1, step: 0.05, ph: '1.00' });
-      this._number('fx_noel_nez', 'Nez de Rudolph (0 = ombre pure)', { min: 0, max: 1, step: 0.05, ph: '1.00' });
-    });
-
-    this._group("Feu d'artifice (easter egg)", false, () => {
-      this._hint("La nuit des dates de fête (MM-JJ, plusieurs séparées par des virgules, 07-14 par défaut) aux couleurs choisies, et du Nouvel An (or) : une salve à l'affichage puis à chaque tap sur la lune. Le 31/12, le traîneau passe d'abord. fx_feu_toujours = mode démo (true ou 'nouvel_an'), jamais en prod.");
-      this._toggle('fx_feu', 'Activer', true);
-      this._toggle('fx_feu_toujours', 'Toujours actif (démo)', false);
-      this._text('fx_feu_dates', 'Dates de fête (MM-JJ)', '07-14');
-      this._text('fx_feu_couleurs', 'Couleurs de la fête', '#2f6bff,#f4f7ff,#ff2a3a');
-      this._number('fx_feu_fusees', 'Fusées par salve', { min: 1, max: 16, step: 1, ph: '6' });
-      this._number('fx_feu_duree', 'Durée de la salve (s)', { min: 1, max: 12, step: 0.1, ph: '3.0' });
-      this._number('fx_feu_particules', 'Particules par gerbe', { min: 12, max: 160, step: 1, ph: '100' });
-      this._number('fx_feu_rayon', 'Rayon de la gerbe (px)', { min: 15, max: 120, step: 1, ph: '75' });
-      this._number('fx_feu_hauteur', 'Hauteur des éclatements', { min: 0.1, max: 0.8, step: 0.01, ph: '0.20' });
-      this._number('fx_feu_gravite', 'Gravité', { min: 0, max: 200, step: 1, ph: '55' });
-      this._number('fx_feu_vie', "Vie d'une étincelle (s)", { min: 0.4, max: 3.5, step: 0.05, ph: '2.50' });
-      this._number('fx_feu_trainee', 'Traînée', { min: 0, max: 0.97, step: 0.01, ph: '0.80' });
-      this._number('fx_feu_eclat', 'Halo', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('fx_feu_melange', 'Mélange des couleurs', { min: 0, max: 1, step: 0.05, ph: '0.50' });
-      this._number('fx_feu_crepite', 'Crépitement', { min: 0, max: 1, step: 0.05, ph: '0.85' });
-      this._number('fx_feu_fusee', 'Trace de la fusée', { min: 0, max: 1, step: 0.05, ph: '0.60' });
-    });
-
-    this._group("Poisson d'avril (easter egg)", false, () => {
-      this._hint("Le 1er avril, une météo absurde s'affiche 3 s, puis l'aveu. fx_avril_toujours = mode démo, jamais en prod.");
-      this._toggle('fx_avril', 'Activer', true);
-      this._toggle('fx_avril_toujours', 'Toujours actif (démo)', false);
-    });
-
-    this._group("Transverses (cumuls d'effets)", false, () => {
-      this._number('fx_plafond', 'Plafond cumul vitre', { min: 0, max: 2, step: 0.05, ph: '1.00' });
-      this._number('fx_partage_vitre', 'Partage vitre entre effets', { min: 0, max: 1, step: 0.02, ph: '0.50' });
-      this._number('fx_recul_brume', 'Recul brume (cumul)', { min: 0, max: 1, step: 0.02, ph: '0.60' });
-      this._number('fx_recul_givre', 'Recul givre (cumul)', { min: 0, max: 1, step: 0.02, ph: '0.70' });
-      this._number('fx_recul_givre_neige', 'Recul givre si neige', { min: 0, max: 1, step: 0.02, ph: '0.45' });
-      this._number('largeur_ref', 'Largeur de référence (px)', { min: 200, max: 800, step: 10, ph: '380' });
+    this._group('Easter eggs', false, () => {
+      this._group('Lune — easter eggs (lune rouge, Étoile de la Mort)', false, () => {
+        this._hint("Dates fixes, la nuit : 31/10 et vendredi 13 → lune rouge, 4 mai → Étoile de la Mort. La lune suit sa phase réelle. Les interrupteurs « toujours » = démo, jamais en prod ; l'Étoile l'emporte si les deux sont actifs.");
+        this._toggle('fx_lune_dates', 'Dates fixes (31/10, vendredi 13, 4 mai)', true);
+        this._toggle('fx_lune_rouge_toujours', 'Lune rouge + crâne — toujours (démo)', false);
+        this._toggle('fx_lune_etoile_toujours', 'Étoile de la Mort — toujours (démo)', false);
+        this._number('fx_lune_rouge', 'Lune rouge — teinte sang', { min: 0, max: 1, step: 0.01, ph: '0.90' });
+        this._number('fx_lune_eclipse', 'Lune rouge — éclipse (face sombre visible)', { min: 0, max: 1, step: 0.01, ph: '0.60' });
+        this._number('fx_lune_clarte', 'Lune rouge — clarté', { min: 0.3, max: 1.5, step: 0.01, ph: '0.85' });
+        this._number('fx_lune_opacite', 'Lune rouge — opacité du disque', { min: 0.3, max: 1, step: 0.01, ph: '0.90' });
+        this._number('fx_lune_crane', 'Crâne — force', { min: 0, max: 1, step: 0.01, ph: '0.75' });
+        this._number('fx_lune_crane_taille', 'Crâne — taille (x diamètre)', { min: 0.3, max: 1.2, step: 0.01, ph: '0.72' });
+        this._number('fx_lune_crane_y', 'Crâne — décalage vertical', { min: -0.3, max: 0.3, step: 0.01, ph: '0.02' });
+        this._number('fx_lune_crane_inv', 'Crâne — 0 sombre / 1 lumineux', { min: 0, max: 1, step: 0.01, ph: '0.14' });
+        this._number('fx_lune_etoile_phase', 'Étoile de la Mort — suit la phase', { min: 0, max: 1, step: 0.01, ph: '0.00' });
+        this._number('fx_lune_etoile_eclat', 'Étoile de la Mort — éclat', { min: 0.5, max: 1.6, step: 0.01, ph: '1.00' });
+        this._number('fx_lune_etoile_halo', 'Étoile de la Mort — halo (px)', { min: 0, max: 60, step: 1, ph: '25' });
+        this._number('fx_lune_etoile_halok', 'Étoile de la Mort — intensité du halo', { min: 0, max: 1, step: 0.01, ph: '0.80' });
+      });
+      this._group('Aurore boréale (easter egg)', false, () => {
+        this._hint("Ne se déclenche que lune noire + ciel dégagé + nuit. fx_aurore_toujours = mode démo, jamais en prod.");
+        this._toggle('fx_aurore', 'Activer', true);
+        this._toggle('fx_aurore_toujours', 'Toujours visible (démo)', false);
+        this._number('fx_aurore_lune', 'Seuil disque lunaire éclairé', { min: 0, max: 0.5, step: 0.01, ph: '0.07' });
+        this._number('fx_aurore_base', 'Position de base', { min: 0, max: 1, step: 0.01, ph: '0.563' });
+        this._number('fx_aurore_amplitude', 'Amplitude', { min: 0, max: 1, step: 0.01, ph: '0.24' });
+        this._number('fx_aurore_sigma', 'Épaisseur (sigma)', { min: 0, max: 2, step: 0.02, ph: '0.90' });
+        this._number('fx_aurore_plis', 'Plis', { min: 0, max: 10, step: 0.1, ph: '3.40' });
+        this._number('fx_aurore_fin', 'Finesse', { min: 0, max: 1, step: 0.02, ph: '0.20' });
+        this._number('fx_aurore_derive', 'Dérive', { min: 0, max: 1, step: 0.01, ph: '0.14' });
+        this._number('fx_aurore_ondulation', 'Ondulation', { min: 0, max: 1, step: 0.02, ph: '0.40' });
+        this._number('fx_aurore_vert', 'Canal vert', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('fx_aurore_rouge', 'Canal rouge', { min: 0, max: 2, step: 0.05, ph: '1.45' });
+        this._number('fx_aurore_bleu', 'Canal bleu', { min: 0, max: 2, step: 0.05, ph: '1.85' });
+        this._number('fx_aurore_nappes', 'Nombre de nappes', { min: 1, max: 6, step: 1, ph: '3' });
+        this._number('fx_aurore_largeur', 'Largeur', { min: 0, max: 1, step: 0.02, ph: '0.66' });
+        this._number('fx_aurore_centre', 'Centre', { min: 0, max: 1, step: 0.02, ph: '0.55' });
+        this._number('fx_aurore_pulse', 'Pulsation', { min: 0, max: 2, step: 0.05, ph: '0.90' });
+        this._number('fx_aurore_opacite', 'Opacité', { min: 0, max: 1, step: 0.02, ph: '0.80' });
+      });
+      this._group('E.T. pleine lune (easter egg)', false, () => {
+        this._hint("Pleine lune + ciel dégagé + nuit : un passage à l'affichage, puis à chaque tap sur la lune. fx_et_toujours = mode démo, jamais en prod.");
+        this._toggle('fx_et', 'Activer', true);
+        this._toggle('fx_et_toujours', 'Toujours actif (démo)', false);
+        this._number('fx_et_lune', 'Seuil disque lunaire éclairé', { min: 0.5, max: 1, step: 0.01, ph: '0.93' });
+        this._number('fx_et_echelle', 'Taille du vélo (x diamètre)', { min: 0.1, max: 0.6, step: 0.01, ph: '0.29' });
+        this._number('fx_et_duree', 'Durée du passage (s)', { min: 1, max: 12, step: 0.1, ph: '4.5' });
+        this._number('fx_et_etendue', 'Étendue (x rayon)', { min: 1, max: 3, step: 0.05, ph: '1.60' });
+        this._number('fx_et_passage', 'Hauteur de passage (x rayon)', { min: -1, max: 1, step: 0.01, ph: '0.05' });
+        this._number('fx_et_montee', 'Montée (x rayon)', { min: -1, max: 1.5, step: 0.01, ph: '0.45' });
+        this._number('fx_et_arc', 'Arc (x rayon)', { min: -0.5, max: 0.5, step: 0.01, ph: '0.12' });
+        this._number('fx_et_cabre', 'Cabré (°)', { min: -30, max: 30, step: 1, ph: '-6' });
+        this._number('fx_et_ondule', 'Battement de la cape', { min: 0, max: 1.5, step: 0.05, ph: '0.50' });
+      });
+      this._group('Père Noël en décembre (easter egg)', false, () => {
+        this._hint("Toutes les nuits de décembre, le traîneau passe devant la lune (à la place d'E.T.) : un passage à l'affichage, puis à chaque tap sur la lune. fx_noel_toujours = mode démo, jamais en prod.");
+        this._toggle('fx_noel', 'Activer', true);
+        this._toggle('fx_noel_toujours', 'Toujours actif (démo)', false);
+        this._number('fx_noel_echelle', 'Largeur du cortège (x diamètre)', { min: 0.1, max: 2.5, step: 0.01, ph: '0.40' });
+        this._number('fx_noel_rennes', 'Nombre de rennes', { min: 1, max: 9, step: 1, ph: '4' });
+        this._number('fx_noel_duree', 'Durée du passage (s)', { min: 1.5, max: 15, step: 0.1, ph: '6.0' });
+        this._number('fx_noel_etendue', 'Étendue (x rayon)', { min: 1, max: 4, step: 0.05, ph: '2.20' });
+        this._number('fx_noel_passage', 'Hauteur de passage (x rayon)', { min: -0.8, max: 0.8, step: 0.02, ph: '0.00' });
+        this._number('fx_noel_montee', 'Montée (x rayon)', { min: 0, max: 1.5, step: 0.02, ph: '0.35' });
+        this._number('fx_noel_arc', 'Arc (x rayon)', { min: 0, max: 0.8, step: 0.02, ph: '0.32' });
+        this._number('fx_noel_cabre', 'Cabré (°)', { min: -20, max: 20, step: 1, ph: '0' });
+        this._number('fx_noel_galop', 'Galop des rennes', { min: 0, max: 1.5, step: 0.05, ph: '0.80' });
+        this._number('fx_noel_houle', "Tangage de l'attelage", { min: 0, max: 1, step: 0.05, ph: '1.00' });
+        this._number('fx_noel_nez', 'Nez de Rudolph (0 = ombre pure)', { min: 0, max: 1, step: 0.05, ph: '1.00' });
+      });
+      this._group("Feu d'artifice (easter egg)", false, () => {
+        this._hint("La nuit des dates de fête (MM-JJ, plusieurs séparées par des virgules, 07-14 par défaut) aux couleurs choisies, et du Nouvel An (or) : une salve à l'affichage puis à chaque tap sur la lune. Le 31/12, le traîneau passe d'abord. fx_feu_toujours = mode démo (true ou 'nouvel_an'), jamais en prod.");
+        this._toggle('fx_feu', 'Activer', true);
+        this._toggle('fx_feu_toujours', 'Toujours actif (démo)', false);
+        this._text('fx_feu_dates', 'Dates de fête (MM-JJ)', '07-14');
+        this._text('fx_feu_couleurs', 'Couleurs de la fête', '#2f6bff,#f4f7ff,#ff2a3a');
+        this._number('fx_feu_fusees', 'Fusées par salve', { min: 1, max: 16, step: 1, ph: '6' });
+        this._number('fx_feu_duree', 'Durée de la salve (s)', { min: 1, max: 12, step: 0.1, ph: '3.0' });
+        this._number('fx_feu_particules', 'Particules par gerbe', { min: 12, max: 160, step: 1, ph: '100' });
+        this._number('fx_feu_rayon', 'Rayon de la gerbe (px)', { min: 15, max: 120, step: 1, ph: '75' });
+        this._number('fx_feu_hauteur', 'Hauteur des éclatements', { min: 0.1, max: 0.8, step: 0.01, ph: '0.20' });
+        this._number('fx_feu_gravite', 'Gravité', { min: 0, max: 200, step: 1, ph: '55' });
+        this._number('fx_feu_vie', "Vie d'une étincelle (s)", { min: 0.4, max: 3.5, step: 0.05, ph: '2.50' });
+        this._number('fx_feu_trainee', 'Traînée', { min: 0, max: 0.97, step: 0.01, ph: '0.80' });
+        this._number('fx_feu_eclat', 'Halo', { min: 0, max: 2, step: 0.05, ph: '1.00' });
+        this._number('fx_feu_melange', 'Mélange des couleurs', { min: 0, max: 1, step: 0.05, ph: '0.50' });
+        this._number('fx_feu_crepite', 'Crépitement', { min: 0, max: 1, step: 0.05, ph: '0.85' });
+        this._number('fx_feu_fusee', 'Trace de la fusée', { min: 0, max: 1, step: 0.05, ph: '0.60' });
+      });
+      this._group("Poisson d'avril (easter egg)", false, () => {
+        this._hint("Le 1er avril, une météo absurde s'affiche 3 s, puis l'aveu. fx_avril_toujours = mode démo, jamais en prod.");
+        this._toggle('fx_avril', 'Activer', true);
+        this._toggle('fx_avril_toujours', 'Toujours actif (démo)', false);
+      });
     });
   }
 }
