@@ -11,7 +11,9 @@
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cerealkiller57540&repository=weather-neon-card&category=plugin)
 
-<img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/snow.webp" alt="The card live during a snowfall at night: frost spreading on the glass, snowflakes drifting, an orange snow-and-ice warning, and the dark moon" width="620">
+<img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/timelapse.webp" alt="A whole year on the card in thirty-five seconds: snow, frost, wind, rain on the glass, the Death Star on May 4th, hail, a summer sunrise, fireworks, a heatwave, a thunderstorm, a bicycle crossing the moon, fog, a blood moon on Halloween, an aurora, Santa in the snow and New Year fireworks" width="640">
+
+*One year in 35 seconds. Every scene is the real card.*
 
 <img src="https://raw.githubusercontent.com/cerealkiller57540/weather-neon-card/main/images/scenes.jpg?v=3.13.0" alt="Weather Neon Card in eight conditions: frost on a sunny freezing day, cloudy, light rain, heavy rain, snow with frost, fog, thunderstorm at night with the moon, and a clear night with an aurora" width="900">
 
