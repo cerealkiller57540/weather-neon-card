@@ -1,5 +1,5 @@
 /**
- * weather-neon-card v3.13.4
+ * weather-neon-card v3.13.5
  * Carte météo néon Neo Tokyo pour Home Assistant.
  * Icônes SVG animées · accent couleur par météo · forecast en tuiles + barre min/max ·
  * FX canvas (pluie, vent, brouillard, givre, éclairs ramifiés) · nuit étoilée + lune à
@@ -40,7 +40,7 @@
  *   air_entity (+ air_entity_next) / pollen_entity (+ pollen_entity_next)
  */
 
-const VERSION = '3.13.4';
+const VERSION = '3.13.5';
 
 /* Polices embarquees (woff2 latin, licence OFL 1.1, texte dans NOTICE.md du depot) : aucune requete vers Google Fonts.
  * Orbitron (c) 2018 The Orbitron Project Authors, SIL OFL 1.1 */
@@ -1857,7 +1857,7 @@ class WeatherNeonCardWebgl extends HTMLElement {
   _ensureVisIO() {
     if (!window.IntersectionObserver || this._fxIO) return;
     this._fxIO = new IntersectionObserver(es => {
-      const off = !es[0].isIntersecting;
+      const off = !es[es.length - 1].isIntersecting; // un lot peut contenir [hors écran, à l'écran] : la dernière entrée fait foi
       const back = this._fxOff && !off;
       this._fxOff = off;
       // Les boucles ne se contentent plus de sortir a vide hors ecran : elles se
