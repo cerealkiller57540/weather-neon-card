@@ -1,5 +1,5 @@
 /**
- * weather-neon-card v3.13.2
+ * weather-neon-card v3.13.4
  * Carte météo néon Neo Tokyo pour Home Assistant.
  * Icônes SVG animées · accent couleur par météo · forecast en tuiles + barre min/max ·
  * FX canvas (pluie, vent, brouillard, givre, éclairs ramifiés) · nuit étoilée + lune à
@@ -40,7 +40,7 @@
  *   air_entity (+ air_entity_next) / pollen_entity (+ pollen_entity_next)
  */
 
-const VERSION = '3.13.2';
+const VERSION = '3.13.4';
 
 /* Polices embarquees (woff2 latin, licence OFL 1.1, texte dans NOTICE.md du depot) : aucune requete vers Google Fonts.
  * Orbitron (c) 2018 The Orbitron Project Authors, SIL OFL 1.1 */
@@ -4391,6 +4391,8 @@ void main(){
     const segs = [], CAP = 90000;
     const DMAX = Math.round(c.fx_givre_finesse), NB = Math.round(c.fx_givre_barbes);
     const JIT = c.fx_givre_sinu;
+    let Q = null;
+    const next = (...a) => (Q ? Q.push(a) : grow(...a));
     const grow = (x, y, ang, len, depth, t0, span) => {
       if (depth <= 0 || len < 1.2 || segs.length > CAP) return;
       // le nombre de pas suit la LONGUEUR : sinon les branches racines restent des
@@ -4420,16 +4422,31 @@ void main(){
         const f = s / (spikes + 1);
         const pi = Math.min(pts.length - 1, Math.round(f * (pts.length - 1)));
         const sa = ca + (s % 2 ? 1 : -1) * (0.62 + rnd() * 0.50);
-        grow(pts[pi].x, pts[pi].y, sa, len * 0.44, depth - 1, t0 + span * f, span * 0.62);
+        next(pts[pi].x, pts[pi].y, sa, len * 0.44, depth - 1, t0 + span * f, span * 0.62);
       }
-      grow(cx, cy, ca + (rnd() - 0.5) * 0.55, len * 0.79, depth - 1, t1 - span * 0.2, span * 0.9);
+      next(cx, cy, ca + (rnd() - 0.5) * 0.55, len * 0.79, depth - 1, t1 - span * 0.2, span * 0.9);
     };
     const R = Math.min(RW, RH) * 0.42;
-    [[0, 0, 0.25 * Math.PI], [RW, 0, 0.75 * Math.PI], [0, RH, -0.25 * Math.PI], [RW, RH, -0.75 * Math.PI]]
-      .forEach(k => { for (let b = -1; b <= 1; b++) grow(k[0], k[1], k[2] + b * 0.42, R, DMAX, 0, 0.5); });
-    // bords : semis secondaire, plus court et plus tardif -> le givre mord vers le centre
-    [[RW * 0.5, 0, 0.5 * Math.PI], [RW * 0.5, RH, -0.5 * Math.PI], [0, RH * 0.5, 0], [RW, RH * 0.5, Math.PI]]
-      .forEach(k => { for (let b = -1; b <= 1; b += 2) grow(k[0], k[1], k[2] + b * 0.55, R * 0.62, DMAX - 1, 0.12, 0.62); });
+    const sow = () => {
+      [[0, 0, 0.25 * Math.PI], [RW, 0, 0.75 * Math.PI], [0, RH, -0.25 * Math.PI], [RW, RH, -0.75 * Math.PI]]
+        .forEach(k => { for (let b = -1; b <= 1; b++) next(k[0], k[1], k[2] + b * 0.42, R, DMAX, 0, 0.5); });
+      // bords : semis secondaire, plus court et plus tardif -> le givre mord vers le centre
+      [[RW * 0.5, 0, 0.5 * Math.PI], [RW * 0.5, RH, -0.5 * Math.PI], [0, RH * 0.5, 0], [RW, RH * 0.5, Math.PI]]
+        .forEach(k => { for (let b = -1; b <= 1; b += 2) next(k[0], k[1], k[2] + b * 0.55, R * 0.62, DMAX - 1, 0.12, 0.62); });
+    };
+    sow();
+    // En profondeur, les premiers germes peuvent epuiser CAP et laisser des coins nus
+    // (finesse ou barbes hautes). Dans ce cas seulement, on repousse en LARGEUR : tous les
+    // germes avancent ensemble. Un givre deja equilibre garde son trace.
+    if (segs.length > CAP) {
+      const quad = [0, 0, 0, 0];
+      for (const s of segs) quad[(s.x1 > RW / 2 ? 1 : 0) + (s.y1 > RH / 2 ? 2 : 0)]++;
+      if (Math.min(...quad) < Math.max(...quad) * 0.5) {
+        segs.length = 0; s0 = 1; Q = [];
+        sow();
+        for (let qi = 0; qi < Q.length && segs.length <= CAP; qi++) grow(...Q[qi]);
+      }
+    }
 
     // 2) super-echantillonnage x2, jamais redescendu : sans lui un trait de 0,5 px
     //    n'existe simplement pas dans la texture (cause du rendu "grosse toile" v4).
@@ -6405,6 +6422,7 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
       .row { display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:0 4px; }
       .row label { flex:0 0 160px;font-size:12px;color:var(--ned-label); }
       .field-wrap { flex:1;min-width:0;display:flex; }
+      input[type=number]::-webkit-inner-spin-button { opacity:1; }
       input[type=text],input[type=number],select { flex:1;width:100%;padding:4px 8px;border:1px solid var(--ned-line);border-radius:4px;background:var(--card-background-color);color:var(--primary-text-color);font-size:12px;outline:none;box-sizing:border-box; }
       select { cursor:pointer; }
       input:focus,select:focus { box-shadow:0 0 0 1px var(--primary-color); }
@@ -6739,6 +6757,61 @@ class WeatherNeonCardWebglEditor extends HTMLElement {
     });
   }
 }
+// Champs numériques à flèches : clé → { base, pas, min, max, px }.
+// base = valeur réelle quand le champ est vide (nombre, ou fonction de n(clé) pour un défaut qui dépend d'un autre champ).
+// px = CSS posé tel quel par la card : un nombre nu reçoit l'unité.
+// Une valeur en em, rem ou clamp() garde un champ texte : un type=number l'afficherait vide.
+((Editor, table) => {
+  const P = Editor.prototype, NB = /^\s*(-?(?:\d+\.?\d*|\.\d+))\s*(?:px)?\s*$/;
+  const nb = v => { const m = NB.exec(v ?? ''); return m ? +m[1] : null; };
+  const cle = el => (el.dataset.section ? el.dataset.section + '.' : '') + (el.dataset.key || el.dataset.k || '');
+  const def = k => table[k] || table[k.replace(/\.\d+\./, '.*.')];
+  const champs = ed => [...(ed.shadowRoot || ed).querySelectorAll('input')].filter(el => /^(text|number)$/.test(el.type) && def(cle(el)));
+  const libre = el => el.getRootNode().activeElement !== el;
+  const base = (ed, k) => {
+    const b = def(k)?.base;
+    return typeof b === 'function' ? b(q => nb(champs(ed).find(el => cle(el) === q)?.value) ?? base(ed, q), ed) : b;
+  };
+  const montre = ed => champs(ed).filter(libre).forEach(el => {
+    const k = cle(el), d = def(k), v = String(el.value).trim(), n = nb(v);
+    el.type = v && n === null ? 'text' : 'number';
+    if (d.pas != null) el.step = d.pas;
+    if (d.min != null) el.min = d.min;
+    if (d.max != null) el.max = d.max;
+    el.value = n ?? v;
+    if (d.base != null) el.placeholder = base(ed, k);
+  });
+  // champ vide : les flèches partent du défaut affiché, pas de zéro
+  const amorce = (ed, el) => {
+    if (el?.type !== 'number' || el.value !== '' || el.validity.badInput) return;
+    const b = base(ed, cle(el)) ?? nb(el.placeholder);
+    if (b != null) { el.value = b; el._amorce = true; }
+  };
+  const branche = ed => {
+    if (ed._fleches) return;
+    ed._fleches = true;
+    const r = ed.shadowRoot || ed;
+    r.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.offsetX > e.target.offsetWidth - 28) amorce(ed, e.target); }, true);
+    r.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') amorce(ed, e.target); }, true);
+    r.addEventListener('input', e => { e.target._amorce = false; }, true);
+    const annule = e => { if (e.target._amorce) { e.target.value = ''; e.target._amorce = false; } };
+    r.addEventListener('pointerup', annule, true);
+    r.addEventListener('focusout', e => { annule(e); setTimeout(() => montre(ed)); });
+  };
+  for (const m of ['_render', '_renderEditor', '_build', '_syncValues', '_sync', '_buildEditor', '_syncEditor']) {
+    const f = P[m];
+    if (f) P[m] = function (...a) {
+      champs(this).filter(libre).forEach(el => { el.type = 'text'; });
+      const r = f.apply(this, a);
+      branche(this); montre(this);
+      return r;
+    };
+  }
+  if (Object.values(table).some(d => d.px)) {
+    const f = P._set;
+    P._set = function (k, v, ...a) { return f.call(this, k, def(k)?.px && v !== '' && nb(v) !== null ? nb(v) + 'px' : v, ...a); };
+  }
+})(WeatherNeonCardWebglEditor, {});
 customElements.define('weather-neon-card-webgl-editor', WeatherNeonCardWebglEditor);
 
 
