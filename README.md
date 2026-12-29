@@ -4,7 +4,7 @@
 
 **A neon weather card for Home Assistant with a live WebGL sky: rain on the glass, drifting fog, frost, falling snow, lightning, and a real moon.**
 
-[![HACS Custom][hacs-badge]][hacs-url]
+[![HACS Default][hacs-badge]][hacs-url]
 [![Release][release-badge]][release-url]
 [![Validate][validate-badge]][validate-url]
 [![License: MIT][license-badge]][license-url]
@@ -60,8 +60,8 @@ To see them on any day: `fx_lune_rouge_toujours: true`, `fx_lune_etoile_toujours
 
 ### HACS (recommended)
 
-1. Click the **Open in HACS** button above, or add this repository as a custom repository in HACS (category **Dashboard**): `https://github.com/cerealkiller57540/weather-neon-card`.
-2. Download **Weather Neon Card**.
+1. In HACS, search for **Weather Neon Card** and open it (or click the **Open in HACS** button above).
+2. Click **Download**.
 3. Reload your browser.
 
 HACS registers one resource, `weather-neon-card.js`. The card type is `custom:weather-neon-card-webgl`.
@@ -193,7 +193,7 @@ If you enjoy these cards, please consider donating to **Quatre Pattes**, an anim
 
 [MIT License][license-url]
 
-[hacs-badge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
+[hacs-badge]: https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge
 [hacs-url]: https://hacs.xyz
 [release-badge]: https://img.shields.io/github/v/release/cerealkiller57540/weather-neon-card?style=for-the-badge
 [release-url]: https://github.com/cerealkiller57540/weather-neon-card/releases
